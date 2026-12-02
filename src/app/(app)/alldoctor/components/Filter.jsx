@@ -94,7 +94,7 @@ export function Filter() {
           </div>
 
           {/* Selects */}
-          <div className="flex flex-wrap sm:flex-nowrap gap-3">
+          <div className="grid grid-cols-1 sm:flex sm:flex-nowrap gap-3">
             <Select
               value={categoryFilter || "all"}
               onValueChange={(val) =>

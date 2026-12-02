@@ -221,30 +221,12 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Right Controls */}
-          <div className="flex items-center gap-2.5 lg:hidden">
-            {status === "loading" ? (
-              <div
-                aria-hidden="true"
-                className="h-9 w-24 rounded-full bg-[#EAF3F6] animate-pulse"
-              />
-            ) : (
-              <Link
-                href={status === "authenticated" ? "/dashboard" : "/contact"}
-                className="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#243B42] text-white text-xs font-medium"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#243B42]">
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-                <span>
-                  {status === "authenticated" ? "Dashboard" : "Contact Us"}
-                </span>
-              </Link>
-            )}
+          {/* Mobile Right Controls — Clean Hamburger Only */}
+          <div className="flex items-center lg:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#0D0D0D] hover:bg-[#FAFAFA] transition-colors"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E6ECEE] bg-[#FAFAFA] text-[#243B42] hover:bg-[#EAF3F6] transition-colors"
               aria-label="Toggle navigation menu"
             >
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -278,40 +260,59 @@ const Navbar = () => {
 
           <div className="pt-3 border-t border-[#E6ECEE]">
             {status === "authenticated" ? (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2.5">
                 <Link
-                  href="/userProfile"
+                  href="/dashboard"
                   onClick={() => setMenuOpen(false)}
-                  className="text-center py-2.5 rounded-full border border-[#E6ECEE] text-sm font-medium text-[#0D0D0D]"
+                  className="flex w-full items-center justify-center gap-2 py-2.5 rounded-full bg-[#243B42] text-white text-sm font-medium"
                 >
-                  Profile
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Go to Dashboard</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    signOut();
-                  }}
-                  className="py-2.5 rounded-full bg-red-50 text-sm font-medium text-red-600"
-                >
-                  Sign Out
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/userProfile"
+                    onClick={() => setMenuOpen(false)}
+                    className="text-center py-2.5 rounded-full border border-[#E6ECEE] text-sm font-medium text-[#0D0D0D]"
+                  >
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      signOut();
+                    }}
+                    className="py-2.5 rounded-full bg-red-50 text-sm font-medium text-red-600"
+                  >
+                    Sign Out
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="text-center py-2.5 rounded-full border border-[#243B42]/20 text-sm font-medium text-[#243B42]"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="text-center py-2.5 rounded-full bg-[#243B42] text-sm font-medium text-white"
+                  >
+                    Register
+                  </Link>
+                </div>
                 <Link
-                  href="/login"
+                  href="/contact"
                   onClick={() => setMenuOpen(false)}
-                  className="text-center py-2.5 rounded-full border border-[#243B42]/20 text-sm font-medium text-[#243B42]"
+                  className="block text-center py-2 rounded-full bg-[#FAFAFA] border border-[#E6ECEE] text-xs font-medium text-[#4A5A60]"
                 >
-                  Log in
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="text-center py-2.5 rounded-full bg-[#243B42] text-sm font-medium text-white"
-                >
-                  Register
+                  Contact Us
                 </Link>
               </div>
             )}

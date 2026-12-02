@@ -104,16 +104,16 @@ const AmbulanceService = () => {
             return (
               <div
                 key={index}
-                className="rounded-[22px] bg-[#FAFAFA] border border-[#E6ECEE] p-5 flex items-center gap-4"
+                className="rounded-[22px] bg-[#FAFAFA] border border-[#E6ECEE] p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 min-w-0"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3F6] text-[#243B42]">
-                  <IconComponent className="w-5 h-5" />
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3F6] text-[#243B42]">
+                  <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div>
-                  <p className="text-2xl font-semibold text-[#0D0D0D] leading-tight">
+                <div className="min-w-0">
+                  <p className="text-xl sm:text-2xl font-semibold text-[#0D0D0D] leading-tight">
                     {stat.number}
                   </p>
-                  <p className="text-xs text-[#5C6B70] font-medium mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-[#5C6B70] font-medium mt-0.5 truncate">
                     {stat.label}
                   </p>
                 </div>

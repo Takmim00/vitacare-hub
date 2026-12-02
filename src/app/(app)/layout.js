@@ -9,9 +9,9 @@ export const metadata = {
 
 export default function AppLayout({ children }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0D0D0D]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0D0D0D] overflow-x-clip">
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full">{children}</main>
       <Footer />
     </div>
   );

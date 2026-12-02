@@ -457,7 +457,7 @@ export default function UserProfile() {
             {/* Interactive Recent Activity Tabs */}
             <div className="rounded-[26px] bg-white border border-[#E6ECEE] p-6 space-y-5 shadow-[0_8px_30px_rgba(36,59,66,0.04)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F0F4F5]">
-                <div className="inline-flex flex-wrap p-1 rounded-2xl sm:rounded-full bg-[#FAFAFA] border border-[#E6ECEE] self-start gap-1">
+                <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl sm:rounded-full bg-[#FAFAFA] border border-[#E6ECEE] gap-1">
                   {[
                     {
                       id: "appointments",
@@ -473,7 +473,7 @@ export default function UserProfile() {
                     },
                     {
                       id: "security",
-                      label: "Security & Password",
+                      label: "Password",
                     },
                   ].map((tab) => (
                     <button

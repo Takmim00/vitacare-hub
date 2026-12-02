@@ -94,7 +94,7 @@ const ReviewAndRating = () => {
 
   return (
     <section
-      className="py-16 lg:py-24"
+      className="py-14 lg:py-24 overflow-hidden"
       style={{
         background:
           "linear-gradient(180deg, #FFFFFF 0%, #F2F8FA 46%, #C5DEE6 100%)",

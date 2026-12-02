@@ -146,7 +146,7 @@ const BloodPostsPage = () => {
               />
             </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap gap-3">
+            <div className="grid grid-cols-1 sm:flex sm:flex-nowrap gap-3">
               <Select value={bloodTypeFilter} onValueChange={setBloodTypeFilter}>
                 <SelectTrigger className="w-full sm:w-[170px] h-11 rounded-full bg-white border-[#E6ECEE]">
                   <SelectValue placeholder="Blood type" />
