@@ -1,488 +1,324 @@
 "use client";
+
 import {
-  Ambulance,
+  ArrowUpRight,
   ChevronDown,
-  Heart,
-  Home,
-  Info,
   LayoutDashboard,
-  LogIn,
   LogOut,
   Menu,
-  PhoneCall,
-  Sparkles,
-  Stethoscope,
   User,
-  UserPlus,
   X,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import VitaCareLogo from "../Logo/VitaCareLogo";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState({ menu: false, profile: false });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const session = useSession();
   const status = session?.status || "unauthenticated";
   const userData = session?.data?.user;
   const pathname = usePathname();
-  // console.log("navbar session",session  )
-  // Handle scroll effect
+
+  const displayName = userData?.name || userData?.displayName || "Member";
+  const firstName = displayName.split(" ")[0];
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Handle click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        isOpen.profile &&
-        !event.target.closest(".profile-dropdown-container")
-      ) {
-        setIsOpen((prev) => ({ ...prev, profile: false }));
+      if (profileOpen && !event.target.closest(".profile-dropdown-container")) {
+        setProfileOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen.profile]);
+  }, [profileOpen]);
 
-  const baseNavItems = [
-    { name: "Home", path: "/", icon: <Home className="w-4 h-4" /> },
-    {
-      name: "Blood Posts",
-      path: "/all-blood-post",
-      icon: <Heart className="w-4 h-4" />,
-    },
-    { name: "About", path: "/about", icon: <Info className="w-4 h-4" /> },
-    { name: "AI", path: "/ask-med", icon: <Sparkles className="w-4 h-4" /> },
-    {
-      name: "Contact",
-      path: "/contact",
-      icon: <PhoneCall className="w-4 h-4" />,
-    },
-    {
-      name: "Doctors",
-      path: "/alldoctor",
-      icon: <Stethoscope className="w-4 h-4" />,
-    },
-    {
-      name: "Ambulance",
-      path: "/ambulance",
-      icon: <Ambulance className="w-4 h-4" />,
-    },
+  const navItems = [
+    { name: "Find Doctors", path: "/alldoctor" },
+    { name: "Ambulance", path: "/ambulance" },
+    { name: "Blood Bank", path: "/all-blood-post" },
+    { name: "Ask-Med AI", path: "/ask-med" },
+    { name: "About Us", path: "/about" },
   ];
-  const navItems =
+
+  const mobileNavItems =
     status === "authenticated"
-      ? [
-          ...baseNavItems,
-          {
-            name: "Dashboard",
-            path: "/dashboard",
-            icon: <LayoutDashboard className="w-4 h-4" />,
-          },
-        ]
-      : baseNavItems;
+      ? [...navItems, { name: "Dashboard", path: "/dashboard" }]
+      : navItems;
 
   return (
-    <div className="relative z-50">
-      <nav
-        className={`sticky top-0 z-50 transition-all duration-200 border-b border-slate-200/80 ${
-          scrolled
-            ? "bg-white/95 backdrop-blur-md shadow-sm"
-            : "bg-white"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 gap-4">
-            {/* Logo */}
-            <div className="flex items-center shrink-0">
-              <Link href="/" aria-label="VitaCare Hub Home">
-                <VitaCareLogo variant="light" />
-              </Link>
-            </div>
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? "bg-white/68 backdrop-blur-xl backdrop-saturate-150 border-b border-[#E6ECEE]/60 shadow-[0_8px_30px_rgba(36,59,66,0.06)]"
+          : "bg-white"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between lg:grid lg:grid-cols-[220px_1fr_220px] h-[76px] gap-4">
+          {/* Left: Brand Logo */}
+          <Link
+            href="/"
+            aria-label="VitaCare Hub Home"
+            className="shrink-0 justify-self-start"
+          >
+            <VitaCareLogo variant="light" />
+          </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center gap-1">
-              {navItems.map((item) => (
+          {/* Center: Mathematically Locked Minimal Editorial Links (Zero Shift) */}
+          <nav
+            aria-label="Main Navigation"
+            className="hidden lg:flex items-center justify-center gap-2"
+          >
+            {navItems.map((item) => {
+              const active = pathname === item.path;
+              return (
                 <Link
-                  key={item.name}
+                  key={item.path}
                   href={item.path}
-                  className={`relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm whitespace-nowrap transition-colors duration-200 ${
-                    pathname === item.path
-                      ? "bg-teal-50 text-teal-800 font-semibold"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  className={`group relative px-4 py-2 rounded-full text-[15px] whitespace-nowrap transition-all duration-200 ${
+                    active
+                      ? "bg-[#EAF3F6] text-[#243B42] font-semibold"
+                      : "text-[#354B52] hover:text-[#243B42] hover:bg-[#EAF3F6]/70 font-medium"
                   }`}
                 >
-                  {item.icon}
                   <span>{item.name}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-4 right-4 bottom-1 h-[2px] rounded-full bg-[#243B42] transition-transform duration-300 origin-center ${
+                      active
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
                 </Link>
-              ))}
+              );
+            })}
+          </nav>
 
-              {/* Desktop Auth Buttons */}
-              <div className="ml-2 hidden xl:flex items-center">
-                {status === "authenticated" ? (
-                  <div className="relative profile-dropdown-container">
-                    <button
-                      onClick={() =>
-                        setIsOpen((prev) => ({
-                          ...prev,
-                          profile: !prev.profile,
-                        }))
-                      }
-                      className="flex items-center gap-2 p-1 rounded-full hover:bg-blue-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
-                      aria-label="Open profile menu"
-                    >
-                      <div className="relative">
-                        {/* Glow effect */}
-                        <div className="absolute -inset-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full blur-sm opacity-75"></div>
-
-                        {/* Profile Image */}
-                        <div className="relative rounded-full overflow-hidden border-2 border-white">
-                          {userData?.image ? (
-                            <img
-                              src={userData.image || "/placeholder.svg"}
-                              alt="Profile"
-                              className="w-10 h-10 object-cover"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                              {userData?.name?.charAt(0) || "U"}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* User name and dropdown indicator */}
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm font-medium">
-                          {userData?.name?.split(" ")[0] || "User"}
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${
-                            isOpen.profile ? "rotate-180" : ""
-                          }`}
-                        />
-                      </div>
-                    </button>
-
-                    {/* Desktop Profile Dropdown */}
-                    {isOpen.profile && (
-                      <div className="absolute right-0 mt-2 w-64 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 focus:outline-none z-50 transform origin-top-right transition-all duration-200">
-                        {/* User Info */}
-                        <div className="p-4 flex items-center gap-3">
-                          <div className="relative rounded-full overflow-hidden border-2 border-blue-100">
-                            {userData?.image ? (
-                              <img
-                                src={userData.image || "/placeholder.svg"}
-                                alt="Profile"
-                                className="w-12 h-12 object-cover"
-                              />
-                            ) : (
-                              <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-xl">
-                                {userData?.name?.charAt(0) || "U"}
-                              </div>
-                            )}
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {userData?.displayName || "User"}
-                            </p>
-                            <p className="text-sm text-gray-500 truncate">
-                              {userData?.email || ""}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Menu Items */}
-                        <div className="py-2">
-                          <Link
-                            href="/userProfile"
-                            onClick={() =>
-                              setIsOpen((prev) => ({ ...prev, profile: false }))
-                            }
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                          >
-                            <User className="w-4 h-4" />
-                            Your Profile
-                          </Link>
-                          <Link
-                            href="/dashboard"
-                            onClick={() =>
-                              setIsOpen((prev) => ({ ...prev, profile: false }))
-                            }
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                          >
-                            <LayoutDashboard className="w-4 h-4" />
-                            Dashboard
-                          </Link>
-                        </div>
-
-                        {/* Logout */}
-                        <div className="py-2">
-                          <button
-                            onClick={() => {
-                              signOut();
-                              setIsOpen((prev) => ({
-                                ...prev,
-                                profile: false,
-                              }));
-                            }}
-                            className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
-                          >
-                            <LogOut className="w-4 h-4" />
-                            Sign out
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href="/login"
-                      className="flex items-center gap-1 px-4 py-1.5 border border-blue-200 text-blue-600 rounded-full hover:bg-blue-50 transition-all duration-200 hover:scale-105"
-                    >
-                      <LogIn className="w-4 h-4" />
-                      <span>Login</span>
-                    </Link>
-                    <Link
-                      href="/register"
-                      className="flex items-center gap-1 px-4 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-full hover:shadow-lg transition-all duration-200 hover:scale-105"
-                    >
-                      <UserPlus className="w-4 h-4" />
-                      <span>Register</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Header Right Section */}
-            <div className="flex items-center xl:hidden">
-              {/* Mobile Profile Picture (when authenticated) */}
-              {status === "authenticated" && (
-                <div className="relative profile-dropdown-container mr-2">
-                  <button
-                    onClick={() =>
-                      setIsOpen((prev) => ({ ...prev, profile: !prev.profile }))
-                    }
-                    className="flex items-center justify-center p-1 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-300"
-                    aria-label="Open profile menu"
-                  >
-                    <div className="relative">
-                      {/* Glow effect */}
-                      <div className="absolute -inset-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full blur-sm opacity-75"></div>
-
-                      {/* Profile Image */}
-                      <div className="relative rounded-full overflow-hidden border-2 border-white">
-                        {userData?.image ? (
-                          <img
-                            src={userData.image || "/placeholder.svg"}
-                            alt="Profile"
-                            className="w-8 h-8 object-cover"
-                          />
-                        ) : (
-                          <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
-                            {userData?.name?.charAt(0) || "U"}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-
-                  {/* Mobile Profile Dropdown */}
-                  {isOpen.profile && (
-                    <div className="absolute right-0 mt-2 w-60 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 divide-y divide-gray-100 focus:outline-none z-50">
-                      {/* User Info */}
-                      <div className="p-4 flex items-center gap-3">
-                        <div className="relative rounded-full overflow-hidden border-2 border-blue-100">
-                          {userData?.image ? (
-                            <img
-                              src={userData.image || "/placeholder.svg"}
-                              alt="Profile"
-                              className="w-12 h-12 object-cover"
-                            />
-                          ) : (
-                            <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-xl">
-                              {userData?.name?.charAt(0) || "U"}
-                            </div>
-                          )}
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {userData?.displayName || "User"}
-                          </p>
-                          <p className="text-sm text-gray-500 truncate">
-                            {userData?.email || ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Menu Items */}
-                      <div className="py-2">
-                        <Link
-                          href="/userProfile"
-                          onClick={() =>
-                            setIsOpen((prev) => ({ ...prev, profile: false }))
-                          }
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                        >
-                          <User className="w-4 h-4" />
-                          Your Profile
-                        </Link>
-                        <Link
-                          href="/dashboard"
-                          onClick={() =>
-                            setIsOpen((prev) => ({ ...prev, profile: false }))
-                          }
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                        >
-                          <LayoutDashboard className="w-4 h-4" />
-                          Dashboard
-                        </Link>
-                      </div>
-
-                      {/* Logout */}
-                      <div className="py-2">
-                        <button
-                          onClick={() => {
-                            signOut();
-                            setIsOpen((prev) => ({ ...prev, profile: false }));
-                          }}
-                          className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          Sign out
-                        </button>
-                      </div>
+          {/* Right: Contact / Auth Pill (Fixed Column Alignment) */}
+          <div className="hidden lg:flex items-center justify-end gap-3 shrink-0 justify-self-end">
+            {status === "loading" ? (
+              <div
+                aria-hidden="true"
+                className="h-10 w-28 rounded-full bg-[#EAF3F6] animate-pulse"
+              />
+            ) : status === "authenticated" ? (
+              <div className="relative profile-dropdown-container">
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  className="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#243B42] text-white hover:bg-[#1B2D33] transition-colors"
+                  aria-label="Open profile menu"
+                >
+                  {userData?.image ? (
+                    <img
+                      src={userData.image}
+                      alt={displayName}
+                      className="w-7 h-7 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-7 h-7 rounded-full bg-white text-[#243B42] flex items-center justify-center text-xs font-semibold">
+                      {displayName.charAt(0).toUpperCase()}
                     </div>
                   )}
-                </div>
-              )}
+                  <span className="text-sm font-medium">{firstName}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-white/80 transition-transform duration-200 ${
+                      profileOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
-              {/* Mobile Menu Button */}
-              <button
-                onClick={() =>
-                  setIsOpen((prev) => ({ ...prev, menu: !prev.menu }))
-                }
-                className="p-2 rounded-full bg-blue-50 hover:bg-blue-100 transition-all duration-200"
-                aria-label="Toggle menu"
-              >
-                {isOpen.menu ? (
-                  <X className="w-5 h-5 text-blue-600" />
-                ) : (
-                  <Menu className="w-5 h-5 text-blue-600" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        <div
-          className={`xl:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-            isOpen.menu ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-          }`}
-        >
-          <div className="bg-white p-4 space-y-3 divide-y divide-gray-100">
-            {/* Mobile Navigation Links */}
-            <div className="space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.path}
-                  onClick={() =>
-                    setIsOpen((prev) => ({ ...prev, menu: false }))
-                  }
-                  className={`
-                    flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200
-                    ${
-                      pathname === item.path
-                        ? "bg-blue-50 text-blue-600 font-medium"
-                        : "hover:bg-gray-50"
-                    }
-                  `}
-                >
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    {item.icon}
-                  </div>
-                  <span>{item.name}</span>
-                </Link>
-              ))}
-            </div>
-
-            {/* Mobile Login/Register (only when not authenticated) */}
-            {status !== "authenticated" && (
-              <div className="pt-3 space-y-2">
-                <Link
-                  href="/login"
-                  onClick={() =>
-                    setIsOpen((prev) => ({ ...prev, menu: false }))
-                  }
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50"
-                >
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    <LogIn className="w-4 h-4" />
-                  </div>
-                  <span>Login</span>
-                </Link>
-
-                <Link
-                  href="/register"
-                  onClick={() =>
-                    setIsOpen((prev) => ({ ...prev, menu: false }))
-                  }
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
-                >
-                  <div className="bg-white bg-opacity-20 p-2 rounded-full">
-                    <UserPlus className="w-4 h-4" />
-                  </div>
-                  <span>Register</span>
-                </Link>
-              </div>
-            )}
-
-            {/* Mobile User Info (only when authenticated) */}
-            {status === "authenticated" && (
-              <div className="pt-3">
-                <div className="px-4 py-3 bg-blue-50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="relative rounded-full overflow-hidden border-2 border-blue-100">
+                {profileOpen && (
+                  <div className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white border border-[#E6ECEE] shadow-[0_16px_40px_rgba(36,59,66,0.12)] divide-y divide-[#F0F4F5] overflow-hidden z-50">
+                    <div className="p-4 flex items-center gap-3 bg-[#FAFAFA]">
                       {userData?.image ? (
                         <img
-                          src={userData.image || "/placeholder.svg"}
-                          alt="Profile"
-                          className="w-12 h-12 object-cover"
+                          src={userData.image}
+                          alt={displayName}
+                          className="w-11 h-11 rounded-full object-cover border border-[#E6ECEE]"
                         />
                       ) : (
-                        <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold text-xl">
-                          {userData?.name?.charAt(0) || "U"}
+                        <div className="w-11 h-11 rounded-full bg-[#243B42] text-white flex items-center justify-center text-base font-semibold">
+                          {displayName.charAt(0).toUpperCase()}
                         </div>
                       )}
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#0D0D0D] truncate">
+                          {displayName}
+                        </p>
+                        <p className="text-xs text-[#5C6B70] truncate">
+                          {userData?.email || ""}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium">{userData?.name || "User"}</p>
-                      <p className="text-sm text-gray-500 truncate">
-                        {userData?.email || ""}
-                      </p>
+
+                    <div className="p-1.5">
+                      <Link
+                        href="/userProfile"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-[#0D0D0D] hover:bg-[#EAF3F6] hover:text-[#243B42] transition-colors"
+                      >
+                        <User className="w-4 h-4" />
+                        Your Profile
+                      </Link>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-[#0D0D0D] hover:bg-[#EAF3F6] hover:text-[#243B42] transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4" />
+                        Dashboard
+                      </Link>
+                    </div>
+
+                    <div className="p-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          signOut();
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign out
+                      </button>
                     </div>
                   </div>
-                </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="px-3 py-2 text-sm font-medium text-[#4A5A60] hover:text-[#0D0D0D] transition-colors"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/contact"
+                  className="group inline-flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white text-sm font-medium transition-all duration-200"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#243B42] transition-transform duration-200 group-hover:rotate-45">
+                    <ArrowUpRight className="w-4 h-4" />
+                  </span>
+                  <span>Contact Us</span>
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Right Controls */}
+          <div className="flex items-center gap-2.5 lg:hidden">
+            {status === "loading" ? (
+              <div
+                aria-hidden="true"
+                className="h-9 w-24 rounded-full bg-[#EAF3F6] animate-pulse"
+              />
+            ) : (
+              <Link
+                href={status === "authenticated" ? "/dashboard" : "/contact"}
+                className="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#243B42] text-white text-xs font-medium"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#243B42]">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+                <span>
+                  {status === "authenticated" ? "Dashboard" : "Contact Us"}
+                </span>
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#0D0D0D] hover:bg-[#FAFAFA] transition-colors"
+              aria-label="Toggle navigation menu"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {menuOpen && (
+        <div className="lg:hidden border-t border-[#E6ECEE] bg-white px-4 pt-3 pb-5 space-y-4 shadow-lg">
+          <div className="space-y-1">
+            {mobileNavItems.map((item) => {
+              const active = pathname === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  onClick={() => setMenuOpen(false)}
+                  className={`block px-4 py-2.5 rounded-xl text-sm transition-colors ${
+                    active
+                      ? "bg-[#EAF3F6] text-[#243B42] font-semibold"
+                      : "text-[#4A5A60] hover:bg-[#FAFAFA] hover:text-[#0D0D0D]"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-[#E6ECEE]">
+            {status === "authenticated" ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/userProfile"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-center py-2.5 rounded-full border border-[#E6ECEE] text-sm font-medium text-[#0D0D0D]"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    signOut();
+                  }}
+                  className="py-2.5 rounded-full bg-red-50 text-sm font-medium text-red-600"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-center py-2.5 rounded-full border border-[#243B42]/20 text-sm font-medium text-[#243B42]"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-center py-2.5 rounded-full bg-[#243B42] text-sm font-medium text-white"
+                >
+                  Register
+                </Link>
               </div>
             )}
           </div>
         </div>
-      </nav>
-    </div>
+      )}
+    </header>
   );
 };
 

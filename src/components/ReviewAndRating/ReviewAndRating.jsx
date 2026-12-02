@@ -1,13 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import axios from "axios";
-import toast from "react-hot-toast";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/autoplay";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,7 +12,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MessageSquarePlus, ShieldCheck, Star } from "lucide-react";
+import axios from "axios";
+import {
+  ArrowLeft,
+  ArrowRight,
+  MessageSquarePlus,
+  Star,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import "swiper/css";
+import "swiper/css/autoplay";
+import { Autoplay } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
 import ReviewCard from "./ReviewCard";
 
 const ReviewAndRating = () => {
@@ -28,7 +32,12 @@ const ReviewAndRating = () => {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({ displayName: "", description: "", rating: 5 });
+  const [form, setForm] = useState({
+    displayName: "",
+    description: "",
+    rating: 5,
+  });
+  const swiperRef = useRef(null);
 
   const fetchReviews = async () => {
     try {
@@ -69,104 +78,142 @@ const ReviewAndRating = () => {
       setForm({ displayName: "", description: "", rating: 5 });
       setOpen(false);
       fetchReviews();
-    } catch (err) {
+    } catch {
       toast.error("Failed to submit review. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) {
-    return (
-      <section className="bg-slate-50 py-16 border-t border-slate-200/70">
-        <LoadingSpinner label="Loading patient reviews..." />
-      </section>
-    );
-  }
-
-  if (reviews.length === 0) return null;
-
-  const avgRating = (
-    reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length
-  ).toFixed(1);
+  const avgNumeric =
+    reviews.length > 0
+      ? reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) /
+        reviews.length
+      : 5.0;
+  const avgRating = avgNumeric.toFixed(1);
 
   return (
-    <section className="bg-slate-50 py-16 border-t border-slate-200/70">
+    <section
+      className="py-16 lg:py-24"
+      style={{
+        background:
+          "linear-gradient(180deg, #FFFFFF 0%, #F2F8FA 46%, #C5DEE6 100%)",
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 max-w-2xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 mb-2">
-            Patient Testimonials
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-            What Our Healthcare Community Says
+        {/* Centered MedSphere Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+          <span className="inline-block text-xs font-medium text-[#5C6B70]">
+            (Testimonials)
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold tracking-[-0.03em] text-[#0D0D0D] leading-[1.1]">
+            Why 30,000+ Patients
+            <br />
+            <span className="font-editorial text-[#0D0D0D] text-[1.12em]">
+              choose us every year
+            </span>
           </h2>
-          <p className="text-base text-slate-600">
-            Real feedback from patients and families who trust VitaCare Hub for everyday and emergency care.
-          </p>
+          {reviews.length > 0 && (
+            <p className="text-xs font-medium text-[#354B52] pt-1">
+              Rated {avgRating} / 5.0 across {reviews.length} verified patient
+              reviews
+            </p>
+          )}
         </div>
 
-        <Swiper
-          modules={[Autoplay]}
-          spaceBetween={20}
-          slidesPerView={1}
-          autoplay={{
-            delay: 3500,
-            disableOnInteraction: false,
-          }}
-          loop={reviews.length > 3}
-          breakpoints={{
-            640: { slidesPerView: 1, spaceBetween: 20 },
-            768: { slidesPerView: 2, spaceBetween: 20 },
-            1024: { slidesPerView: 3, spaceBetween: 24 },
-          }}
-          className="pb-4"
-        >
-          {reviews.map((review) => (
-            <SwiperSlide key={review.id} className="h-auto">
-              <ReviewCard {...review} />
-            </SwiperSlide>
-          ))}
-        </Swiper>
-
-        {/* Bottom Trust Summary & Write Review Bar */}
-        <div className="mt-10 bg-white border border-slate-200 rounded-xl p-5 md:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-center sm:text-left">
-            <div className="h-11 w-11 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <span className="text-lg font-bold text-slate-900">{avgRating} / 5.0</span>
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                  ))}
-                </div>
+        {/* Reviews Carousel */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[...Array(3)].map((_, idx) => (
+              <div
+                key={idx}
+                className="rounded-[24px] bg-white p-6 animate-pulse space-y-4"
+              >
+                <div className="h-4 w-24 rounded bg-[#EAF3F6]" />
+                <div className="h-16 w-full rounded bg-[#FAFAFA]" />
+                <div className="h-10 w-40 rounded-full bg-[#FAFAFA]" />
               </div>
-              <p className="text-xs text-slate-500">
-                Based on {reviews.length} verified patient reviews on VitaCare Hub
-              </p>
-            </div>
+            ))}
           </div>
-
-          <Button
-            onClick={() => setOpen(true)}
-            className="bg-teal-700 hover:bg-teal-800 text-white rounded-lg px-5 h-10 font-medium cursor-pointer"
+        ) : reviews.length > 0 ? (
+          <Swiper
+            onSwiper={(swiper) => {
+              swiperRef.current = swiper;
+            }}
+            modules={[Autoplay]}
+            spaceBetween={20}
+            slidesPerView={1}
+            autoplay={{
+              delay: 4200,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }}
+            loop={reviews.length > 3}
+            breakpoints={{
+              640: { slidesPerView: 1, spaceBetween: 20 },
+              768: { slidesPerView: 2, spaceBetween: 20 },
+              1024: { slidesPerView: 3, spaceBetween: 22 },
+            }}
+            className="pb-2"
           >
-            <MessageSquarePlus className="w-4 h-4 mr-2" />
-            Write a Review
-          </Button>
+            {reviews.map((review) => (
+              <SwiperSlide key={review.id} className="h-auto">
+                <ReviewCard {...review} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        ) : (
+          <div className="rounded-[24px] bg-white/90 border border-white p-10 text-center">
+            <p className="text-base font-medium text-[#0D0D0D]">
+              Be the first to share your VitaCare Hub experience.
+            </p>
+          </div>
+        )}
+
+        {/* Centered Navigation Arrows + Write Review Pill */}
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          {reviews.length > 1 && (
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => swiperRef.current?.slidePrev()}
+                aria-label="Previous testimonials"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#243B42] shadow-sm hover:bg-[#FAFAFA] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => swiperRef.current?.slideNext()}
+                aria-label="Next testimonials"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3E859B] text-white shadow-sm hover:bg-[#243B42] transition-colors"
+              >
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white text-xs sm:text-sm font-medium shadow-sm transition-colors"
+          >
+            <MessageSquarePlus className="w-4 h-4" />
+            <span>Write a Review</span>
+          </button>
         </div>
       </div>
 
+      {/* Review Modal */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md rounded-xl">
+        <DialogContent className="sm:max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-slate-900">
+            <DialogTitle className="text-xl font-semibold text-[#0D0D0D]">
               Share Your Experience
             </DialogTitle>
-            <DialogDescription className="text-slate-600">
-              Your feedback helps other patients find trusted care on VitaCare Hub.
+            <DialogDescription className="text-[#5C6B70]">
+              Your feedback helps other patients find trusted care on VitaCare
+              Hub.
             </DialogDescription>
           </DialogHeader>
 
@@ -177,7 +224,9 @@ const ReviewAndRating = () => {
                 id="reviewName"
                 placeholder="Enter your name"
                 value={form.displayName}
-                onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, displayName: e.target.value })
+                }
                 required
               />
             </div>
@@ -190,14 +239,14 @@ const ReviewAndRating = () => {
                     key={star}
                     type="button"
                     onClick={() => setForm({ ...form, rating: star })}
-                    className="p-1 cursor-pointer"
+                    className="p-1"
                     aria-label={`Rate ${star} stars`}
                   >
                     <Star
                       className={`w-6 h-6 ${
                         star <= form.rating
-                          ? "fill-amber-400 text-amber-400"
-                          : "fill-slate-200 text-slate-300"
+                          ? "fill-[#243B42] text-[#243B42]"
+                          : "fill-[#E6ECEE] text-[#E6ECEE]"
                       }`}
                     />
                   </button>
@@ -211,20 +260,27 @@ const ReviewAndRating = () => {
                 id="reviewText"
                 placeholder="Tell us about your consultation, ambulance, or blood request experience..."
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
                 rows={4}
                 required
               />
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                className="rounded-full"
+              >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={submitting}
-                className="bg-teal-700 hover:bg-teal-800 text-white"
+                className="rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white"
               >
                 {submitting ? "Submitting..." : "Submit Review"}
               </Button>

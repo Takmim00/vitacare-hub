@@ -1,25 +1,27 @@
-// import AddBloodForm from "@/components/AddBloodForm/AddBloodForm"
-import AddBloodForm from "@/components/AddBloodForm/AddBloodForm"
+import AddBloodForm from "@/components/AddBloodForm/AddBloodForm";
 
+const DashboardAddBloodPage = () => {
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div>
+        <span className="text-xs font-medium text-[#5C6B70]">
+          (Urgent Community Network)
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#0D0D0D] tracking-[-0.02em] mt-0.5">
+          Post a{" "}
+          <span className="font-editorial text-[#243B42] text-[1.12em]">
+            Blood Request
+          </span>
+        </h1>
+        <p className="text-sm text-[#5C6B70] mt-1">
+          Provide accurate patient and hospital details so nearby donors can
+          respond quickly.
+        </p>
+      </div>
 
-const page = () => {
+      <AddBloodForm />
+    </div>
+  );
+};
 
-    return (
-        <div className="container mx-auto py-8 px-4">
-            <div className="max-w-3xl mx-auto">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold uppercase mb-2">Add <span className="text-[#00BDE0]">Blood Post</span></h1>
-                    {/* <p className="text-gray-600">
-                        Post an urgent request for blood donation. Please provide accurate information to help donors respond
-                        quickly.
-                    </p> */}
-                </div>
-
-                {/* Add Blood Post Form */}
-                <AddBloodForm />
-            </div>
-        </div>
-    )
-}
-
-export default page
+export default DashboardAddBloodPage;

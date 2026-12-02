@@ -1,281 +1,281 @@
-"use client"
+import {
+  Activity,
+  ArrowUpRight,
+  Calendar,
+  HeartHandshake,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+} from "lucide-react";
+import Link from "next/link";
 
-import Image from "next/image"
-import { Heart, Users, Clock, Award, Stethoscope, Ambulance, Calendar, Shield } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+export const metadata = {
+  title: "About Us — VitaCare Hub",
+  description:
+    "Learn about VitaCare Hub's mission to connect patients with verified specialists, 24/7 ambulance dispatch, community blood donors, and AI health guidance.",
+};
 
-const About = () => {
-  const stats = [
-    { number: "50K+", label: "Patients Served", icon: Users },
-    { number: "24/7", label: "Emergency Care", icon: Clock },
-    { number: "15+", label: "Years Experience", icon: Award },
-    { number: "100+", label: "Medical Staff", icon: Stethoscope },
-  ]
+const journeyMilestones = [
+  {
+    year: "2022",
+    title: "The Vision Begins",
+    description:
+      "Founded VitaCare Hub to eliminate long hospital queues and connect families with verified specialists online.",
+  },
+  {
+    year: "2023",
+    title: "24/7 Ambulance & Blood Network",
+    description:
+      "Launched rapid ICU & AC ambulance dispatch alongside a real-time community blood donation request network.",
+  },
+  {
+    year: "2024",
+    title: "Ask-Med AI Integration",
+    description:
+      "Introduced 24/7 AI health guidance to help patients understand symptoms and pick the right department faster.",
+  },
+  {
+    year: "2025+",
+    title: "Nationwide Connected Care",
+    description:
+      "Serving 30,000+ patients and families with verified specialists, unified dashboards, and seamless digital care.",
+  },
+];
 
-  const services = [
-    {
-      title: "Blood Donation",
-      description:
-        "Our blood donation service helps save lives by ensuring a steady supply of blood for those in need.",
-      icon: Heart,
-      color: "from-red-500 to-pink-500",
-    },
-    {
-      title: "Ambulance Service",
-      description:
-        "Our 24/7 ambulance service provides rapid emergency medical transportation with trained professionals.",
-      icon: Ambulance,
-      color: "from-blue-500 to-cyan-500",
-    },
-    {
-      title: "Doctor Appointments",
-      description:
-        "Schedule appointments with our experienced doctors across various specialties for quality healthcare.",
-      icon: Calendar,
-      color: "from-green-500 to-emerald-500",
-    },
-  ]
+const values = [
+  {
+    icon: ShieldCheck,
+    title: "Verified Specialists",
+    description:
+      "Every doctor profile is vetted for authentic medical credentials, hospital affiliations, and clinical specialties.",
+  },
+  {
+    icon: Activity,
+    title: "24/7 Emergency Readiness",
+    description:
+      "Round-the-clock ICU and AC ambulance booking alongside a responsive community blood donation network.",
+  },
+  {
+    icon: Sparkles,
+    title: "AI-Guided Clarity",
+    description:
+      "Ask-Med AI helps patients understand symptoms and choose the right specialist before booking.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Patient-First Approach",
+    description:
+      "Calm, transparent, and effortless digital healthcare designed around real families and urgent needs.",
+  },
+];
 
-  const teamMembers = [
-    {
-      name: "Dr. Sarah Johnson",
-      role: "Chief Medical Officer",
-      specialty: "Cardiology",
-      image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=1470&auto=format&fit=crop",
-    },
-    {
-      name: "Dr. Michael Chen",
-      role: "Head of Emergency",
-      specialty: "Emergency Medicine",
-      image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=1470&auto=format&fit=crop",
-    },
-    {
-      name: "Dr. Emily Rodriguez",
-      role: "Pediatric Specialist",
-      specialty: "Pediatrics",
-      image: "https://images.unsplash.com/photo-1594824804732-ca8db7531fae?q=80&w=1470&auto=format&fit=crop",
-    },
-    {
-      name: "Dr. James Wilson",
-      role: "Surgical Director",
-      specialty: "General Surgery",
-      image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?q=80&w=1470&auto=format&fit=crop",
-    },
-  ]
-
+export default function AboutPage() {
   return (
-    <div className="relative overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-green-50"></div>
-      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-blue-200/30 to-transparent rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-green-200/30 to-transparent rounded-full blur-3xl"></div>
-
-      <div className="relative z-10 px-4 py-16">
-        {/* Hero Section */}
-        <div className="text-center mb-20">
-          <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-            <Shield className="w-4 h-4" />
-            Trusted Healthcare Since 2010
-          </div>
-          <h1 className="text-6xl md:text-7xl font-bold mb-6">
-            About <span className="bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">Us</span>
+    <div className="min-h-screen bg-white">
+      {/* Hero */}
+      <section
+        className="w-full border-b border-[#E6ECEE]"
+        style={{
+          background:
+            "linear-gradient(180deg, #FFFFFF 0%, #EEF6F9 58%, #CFE4EC 100%)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
+          <span className="inline-block text-xs font-medium text-[#5C6B70] mb-2.5">
+            (About VitaCare Hub)
+          </span>
+          <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.03em] text-[#0D0D0D] leading-[1.08] max-w-3xl mx-auto">
+            Reimagining healthcare with{" "}
+            <span className="font-editorial text-[#243B42] text-[1.12em]">
+              clarity & compassion
+            </span>
           </h1>
-          <p className="mx-auto max-w-3xl text-xl text-gray-600 leading-relaxed">
-            Dedicated to providing exceptional healthcare services to our community with compassion, innovation, and
-            excellence.
+          <p className="mt-4 text-sm sm:text-base text-[#4A5A60] max-w-2xl mx-auto leading-relaxed">
+            VitaCare Hub unites verified doctor appointments, 24/7 emergency
+            ambulance dispatch, community blood donation, and AI health
+            assistance in one seamless platform.
           </p>
         </div>
+      </section>
 
-        {/* Stats Section */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat, index) => {
-              const IconComponent = stat.icon
+      {/* Story + Staggered Bento */}
+      <section className="py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3F6] text-[#243B42] px-3.5 py-1 text-xs font-semibold">
+              <HeartHandshake className="w-3.5 h-3.5" />
+              Our Mission
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0D0D0D] leading-[1.14]">
+              Transforming Healthcare with{" "}
+              <span className="font-editorial text-[#243B42] text-[1.12em]">
+                Compassion
+              </span>
+            </h2>
+            <p className="text-[15px] text-[#5C6B70] leading-relaxed">
+              Our mission is to improve the health and wellbeing of the
+              communities we serve by providing accessible, high-quality
+              healthcare services with compassion and respect.
+            </p>
+            <p className="text-[15px] text-[#5C6B70] leading-relaxed">
+              We are committed to excellence in patient care, innovation in
+              medical practices, and bringing verified doctors, 24/7 ambulance
+              dispatch, and community blood donors under one trusted roof.
+            </p>
+            <div className="pt-3 flex flex-wrap gap-3">
+              <Link
+                href="/alldoctor"
+                className="group inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full text-white text-sm font-medium"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+                }}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#243B42]">
+                  <Stethoscope className="w-4 h-4" />
+                </span>
+                <span>Explore Specialists</span>
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#E6ECEE] hover:border-[#243B42] text-sm font-medium text-[#0D0D0D] transition-colors"
+              >
+                Contact Our Team
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="relative mx-auto max-w-xl py-4 px-3">
+              {/* Tilted MedSphere Accent Layer behind the photo */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-2 rounded-[26px] rotate-3 shadow-md"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #243B42 0%, #3E859B 55%, #C5DEE6 100%)",
+                }}
+              />
+              {/* Crisp White-Bordered Foreground Image */}
+              <div className="relative rounded-[24px] overflow-hidden border-[5px] border-white shadow-[0_18px_44px_rgba(36,59,66,0.16)] bg-white">
+                <img
+                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=85"
+                  alt="VitaCare Hub clinical consultation"
+                  className="h-[300px] sm:h-[340px] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Our Journey Section */}
+      <section className="py-16 lg:py-24 bg-[#FAFAFA] border-t border-[#E6ECEE]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left: Tilted Clinic Image */}
+            <div className="lg:col-span-5 order-2 lg:order-1">
+              <div className="relative mx-auto max-w-md py-4 px-3">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-2 rounded-[26px] -rotate-3 shadow-md"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #C5DEE6 0%, #3E859B 55%, #243B42 100%)",
+                  }}
+                />
+                <div className="relative rounded-[24px] overflow-hidden border-[5px] border-white shadow-[0_18px_44px_rgba(36,59,66,0.16)] bg-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=85"
+                    alt="Modern medical facility partnered with VitaCare Hub"
+                    className="h-[320px] sm:h-[380px] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Journey Timeline */}
+            <div className="lg:col-span-7 order-1 lg:order-2 space-y-6">
+              <div className="space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3F6] text-[#243B42] px-3.5 py-1 text-xs font-semibold">
+                  <Calendar className="w-3.5 h-3.5" />
+                  Our Journey
+                </span>
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0D0D0D] leading-[1.14]">
+                  Building a healthier future,{" "}
+                  <span className="font-editorial text-[#243B42] text-[1.12em]">
+                    step by step
+                  </span>
+                </h2>
+                <p className="text-[15px] text-[#5C6B70] leading-relaxed">
+                  From a simple appointment booking idea to an all-in-one
+                  digital healthcare ecosystem connecting patients, doctors,
+                  ambulances, and blood donors.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                {journeyMilestones.map((item) => (
+                  <div
+                    key={item.year}
+                    className="rounded-[22px] bg-white border border-[#E6ECEE] p-5 space-y-2 hover:border-[#243B42]/35 transition-colors"
+                  >
+                    <span className="inline-block rounded-full bg-[#243B42] text-[#C5DEE6] px-3 py-0.5 text-xs font-semibold">
+                      {item.year}
+                    </span>
+                    <h3 className="text-base font-semibold text-[#0D0D0D]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#5C6B70] leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Values */}
+      <section className="py-16 lg:py-20 bg-white border-t border-[#E6ECEE]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span className="text-xs font-medium text-[#5C6B70]">
+              (Our Pillars)
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#0D0D0D]">
+              What guides{" "}
+              <span className="font-editorial text-[#243B42] text-[1.12em]">
+                everything we build
+              </span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {values.map((v) => {
+              const Icon = v.icon;
               return (
-                <Card
-                  key={index}
-                  className="text-center p-6 bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                <div
+                  key={v.title}
+                  className="rounded-[24px] bg-white border border-[#E6ECEE] p-6 space-y-4"
                 >
-                  <CardContent className="p-0">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-green-500 rounded-full flex items-center justify-center">
-                      <IconComponent className="w-8 h-8 text-white" />
-                    </div>
-                    <h3 className="text-3xl font-bold text-gray-800 mb-2">{stat.number}</h3>
-                    <p className="text-gray-600 font-medium">{stat.label}</p>
-                  </CardContent>
-                </Card>
-              )
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAF3F6] text-[#243B42]">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#0D0D0D]">
+                    {v.title}
+                  </h3>
+                  <p className="text-sm text-[#5C6B70] leading-relaxed">
+                    {v.description}
+                  </p>
+                </div>
+              );
             })}
           </div>
         </div>
-
-        {/* Mission Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-          <div className="grid gap-12 lg:grid-cols-2 items-center">
-            <div className="order-2 lg:order-1">
-              <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Heart className="w-4 h-4" />
-                Our Mission
-              </div>
-              <h2 className="text-4xl font-bold text-gray-800 mb-6">
-                Transforming Healthcare with{" "}
-                <span className="bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                  Compassion
-                </span>
-              </h2>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                Our mission is to improve the health and wellbeing of the communities we serve by providing accessible,
-                high-quality healthcare services with compassion and respect.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed">
-                We are committed to excellence in patient care, innovation in medical practices, and fostering a
-                supportive environment for our patients, staff, and community partners.
-              </p>
-            </div>
-            <div className="order-1 lg:order-2 relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-green-400 rounded-3xl transform rotate-6"></div>
-              <div className="relative bg-white p-2 rounded-3xl shadow-2xl">
-                <Image
-                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1470&auto=format&fit=crop"
-                  alt="Healthcare professionals"
-                  width={600}
-                  height={400}
-                  className="w-full h-80 object-cover rounded-2xl"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Services Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <Stethoscope className="w-4 h-4" />
-              Our Services
-            </div>
-            <h2 className="text-4xl font-bold text-gray-800 mb-6">
-              Comprehensive{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                Healthcare Solutions
-              </span>
-            </h2>
-            <p className="mx-auto max-w-3xl text-lg text-gray-600">
-              We offer a comprehensive range of healthcare services to meet the diverse needs of our community.
-            </p>
-          </div>
-          <div className="grid gap-8 md:grid-cols-3">
-            {services.map((service, index) => {
-              const IconComponent = service.icon
-              return (
-                <Card
-                  key={index}
-                  className="group bg-white border-0 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-4 overflow-hidden"
-                >
-                  <CardContent className="p-0">
-                    <div className={`h-2 bg-gradient-to-r ${service.color}`}></div>
-                    <div className="p-8">
-                      <div
-                        className={`w-16 h-16 mb-6 bg-gradient-to-r ${service.color} rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                      >
-                        <IconComponent className="w-8 h-8 text-white" />
-                      </div>
-                      <h3 className="text-2xl font-bold text-gray-800 mb-4">{service.title}</h3>
-                      <p className="text-gray-600 leading-relaxed">{service.description}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* Team Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <Users className="w-4 h-4" />
-              Our Team
-            </div>
-            <h2 className="text-4xl font-bold text-gray-800 mb-6">
-              Meet Our{" "}
-              <span className="bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                Expert Team
-              </span>
-            </h2>
-            <p className="mx-auto max-w-3xl text-lg text-gray-600">
-              Our dedicated team of healthcare professionals is committed to providing the highest quality care.
-            </p>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {teamMembers.map((member, index) => (
-              <Card
-                key={index}
-                className="group bg-white border-0 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-4 overflow-hidden"
-              >
-                <CardContent className="p-0">
-                  <div className="relative overflow-hidden">
-                    <Image
-                      src={member.image || "/placeholder.svg"}
-                      alt={member.name}
-                      width={300}
-                      height={300}
-                      className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  </div>
-                  <div className="p-6 text-center">
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">{member.name}</h3>
-                    <p className="text-blue-600 font-semibold mb-1">{member.role}</p>
-                    <p className="text-gray-500 text-sm">{member.specialty}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* History Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 items-center">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-blue-400 rounded-3xl transform -rotate-6"></div>
-              <div className="relative bg-white p-2 rounded-3xl shadow-2xl">
-                <Image
-                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=1470&auto=format&fit=crop"
-                  alt="Hospital building"
-                  width={600}
-                  height={400}
-                  className="w-full h-80 object-cover rounded-2xl"
-                />
-              </div>
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Award className="w-4 h-4" />
-                Our Journey
-              </div>
-              <h2 className="text-4xl font-bold text-gray-800 mb-6">
-                A Legacy of{" "}
-                <span className="bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                  Excellence
-                </span>
-              </h2>
-              <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                Founded in 2010, our healthcare service began with a small clinic dedicated to providing basic medical
-                care to underserved communities. Over the years, we have grown into a comprehensive healthcare provider
-                with multiple services and facilities.
-              </p>
-              <p className="text-lg text-gray-600 leading-relaxed">
-                Today, we continue to expand our services and reach, always guided by our founding principles of
-                compassion, excellence, and accessibility.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
+      </section>
     </div>
-  )
+  );
 }
-
-export default About

@@ -1,130 +1,119 @@
-
-
 "use client";
 
-import { motion } from "framer-motion";
-import { Award, Calendar, UserCog, Users } from "lucide-react";
-import { useEffect, useState } from "react";
-
-// Counter animation hook
-const useCounter = (end, duration = 2) => {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let startTime;
-    let animationFrame;
-
-    const step = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
-      setCount(Math.floor(progress * end));
-
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(step);
-      }
-    };
-
-    animationFrame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [end, duration]);
-
-  return count;
-};
-
-const StatItem = ({ icon: Icon, value, label, delay, color }) => {
-  const count = useCounter(value);
-
-  return (
-    <motion.div
-      initial={{ y: 20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, delay }}
-      className="relative p-6 rounded-2xl bg-white shadow-md hover:shadow-lg transition-all duration-300 border border-gray-100 group"
-    >
-      <div className="absolute -top-5 left-1/2 transform -translate-x-1/2">
-        <div
-          className={`p-3 rounded-full ${color} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}
-        >
-          <Icon size={24} />
-        </div>
-      </div>
-
-      <div className="mt-6 text-center">
-        <div className="flex items-center justify-center">
-          <h6
-            className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold ${color.replace(
-              "bg-",
-              "text-"
-            )}`}
-          >
-            {count}
-          </h6>
-          {value >= 1000 && (
-            <span
-              className={`text-xl sm:text-2xl font-bold ${color.replace(
-                "bg-",
-                "text-"
-              )}`}
-            >
-              K
-            </span>
-          )}
-        </div>
-        <p className="font-bold text-gray-700 mt-2 text-sm sm:text-base">
-          {label}
-        </p>
-      </div>
-
-      <div
-        className={`h-1 w-0 group-hover:w-full ${color} mt-4 transition-all duration-500 rounded-full`}
-      ></div>
-    </motion.div>
-  );
-};
+import { ArrowUpRight, Plus } from "lucide-react";
+import Link from "next/link";
 
 const Stat = () => {
-  const stats = [
-    { icon: Users, value: 144, label: "Happy Patients", color: "bg-blue-500" },
-    { icon: UserCog, value: 84, label: "Specialists", color: "bg-cyan-500" },
-    { icon: Award, value: 25, label: "Winning Awards", color: "bg-indigo-500" },
-    {
-      icon: Calendar,
-      value: 83,
-      label: "Current Appointments",
-      color: "bg-sky-500",
-    },
-  ];
-
   return (
-    <div className="relative px-4 py-16 mx-auto sm:max-w-xl md:max-w-full lg:max-w-screen-xl md:px-24 lg:px-8 lg:py-20">
-      
+    <section className="py-16 lg:py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-stretch">
+          {/* Left Column: (About us) + Editorial Paragraph + Bottom Community Row */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-10">
+            <div className="space-y-4">
+              <span className="inline-block text-xs font-medium text-[#5C6B70]">
+                (About us)
+              </span>
 
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-20 h-20 bg-blue-100 rounded-full opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
-      <div className="absolute bottom-0 right-0 w-32 h-32 bg-cyan-100 rounded-full opacity-20 translate-x-1/4 translate-y-1/4"></div>
+              <h2 className="text-[24px] sm:text-[28px] lg:text-[30px] font-medium tracking-[-0.02em] text-[#0D0D0D] leading-[1.32]">
+                Our dedicated medical team of highly experienced doctors and
+                specialists is committed to your unique health journey.
+                Experience healthcare made effortless with our patient-first
+                approach.
+              </h2>
+            </div>
 
-      <div className="relative">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold uppercase mb-14">
-          Our <span className="text-[#00BDE0]">Healthcare Impact</span>
-          </h1>
-        </div>
+            {/* Bottom Community Block */}
+            <div className="space-y-3.5">
+              <p className="text-sm font-medium text-[#0D0D0D]">
+                Join the VitaCare Community
+              </p>
 
+              <div className="flex flex-wrap items-center gap-3.5">
+                <div className="flex items-center -space-x-2">
+                  <img
+                    src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=80&q=80"
+                    alt="Community member"
+                    className="h-10 w-10 rounded-full object-cover ring-2 ring-white"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80"
+                    alt="Community member"
+                    className="h-10 w-10 rounded-full object-cover ring-2 ring-white"
+                  />
+                  <img
+                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=80&q=80"
+                    alt="Community member"
+                    className="h-10 w-10 rounded-full object-cover ring-2 ring-white"
+                  />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3E859B] text-white ring-2 ring-white">
+                    <Plus className="w-4 h-4" />
+                  </span>
+                </div>
 
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat, index) => (
-            <StatItem
-              key={index}
-              icon={stat.icon}
-              value={stat.value}
-              label={stat.label}
-              delay={index * 0.1}
-              color={stat.color}
-            />
-          ))}
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full text-white text-sm font-medium shadow-[0_8px_20px_rgba(36,59,66,0.2)] transition-all"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+                  }}
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#243B42] transition-transform duration-200 group-hover:rotate-45">
+                    <ArrowUpRight className="w-4 h-4" />
+                  </span>
+                  <span>Join Membership</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Exact MedSphere Staggered 2-Column Masonry Bento Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Sub-column 1: Short Light Card + Tall Dark Teal Card */}
+            <div className="flex flex-col gap-4">
+              <div className="rounded-[22px] bg-[#F7F9FA] p-6 sm:p-7 flex flex-col justify-between min-h-[156px]">
+                <p className="text-5xl sm:text-[52px] font-semibold tracking-tight text-[#0D0D0D] leading-none">
+                  5k+
+                </p>
+                <p className="text-xs sm:text-[13px] text-[#5C6B70] mt-6">
+                  Expert Medical Professionals
+                </p>
+              </div>
+
+              <div className="rounded-[22px] bg-[#243B42] text-white p-6 sm:p-7 flex flex-col justify-between flex-1 min-h-[250px]">
+                <p className="text-5xl sm:text-[52px] font-semibold tracking-tight text-white leading-none">
+                  100%
+                </p>
+                <p className="text-xs sm:text-[13px] text-white/75 mt-8">
+                  Quality Commitment
+                </p>
+              </div>
+            </div>
+
+            {/* Sub-column 2: Tall Consultation Photo + Short Black Card */}
+            <div className="flex flex-col gap-4">
+              <div className="rounded-[22px] overflow-hidden flex-1 min-h-[250px] bg-[#EAF3F6]">
+                <img
+                  src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=85"
+                  alt="Doctor caring for patient"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="rounded-[22px] bg-[#0D0D0D] text-white p-6 sm:p-7 flex flex-col justify-between min-h-[156px]">
+                <p className="text-5xl sm:text-[52px] font-semibold tracking-tight text-white leading-none">
+                  12+
+                </p>
+                <p className="text-xs sm:text-[13px] text-white/65 mt-6">
+                  Years of Trust
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

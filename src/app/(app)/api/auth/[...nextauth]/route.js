@@ -6,21 +6,21 @@ import GoogleProvider from "next-auth/providers/google";
 
 export const authOptions = {
   secret: process.env.NEXTAUTH_SECRET,
-  // Configure one or more authentication providers
   providers: [
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "email", type: "text", placeholder: "enter eamil" },
+        email: { label: "email", type: "text", placeholder: "enter email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials, req) {
-        const { email, password } = credentials;
+      async authorize(credentials) {
+        const { email, password } = credentials || {};
+        if (!email || !password) return null;
 
         try {
           await createDBConn();
           const user = await User.findOne(
-            { email, password },
+            { email: email.trim(), password },
             "email displayName userType"
           ).lean();
 
@@ -32,8 +32,9 @@ export const authOptions = {
             id: user._id.toString(),
             _id: user._id.toString(),
             email: user.email,
+            name: user.displayName,
             displayName: user.displayName,
-            userType: user.userType,
+            userType: user.userType || "general",
           };
         } catch (error) {
           console.error("Auth error:", error);
@@ -42,46 +43,83 @@ export const authOptions = {
       },
     }),
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
   ],
   pages: {
     signIn: "/login",
-    error: "/not-found",
+    error: "/login",
   },
 
   callbacks: {
-    async jwt({ token, account, user }) {
+    async signIn({ user, account }) {
+      if (account?.provider === "google" && user?.email) {
+        try {
+          await createDBConn();
+          const existing = await User.findOne({ email: user.email }).lean();
+          if (!existing) {
+            await User.create({
+              email: user.email,
+              displayName: user.name || "VitaCare Member",
+              password: `google-oauth-${Date.now()}`,
+              userType: "general",
+            });
+          }
+        } catch (err) {
+          console.error("Google signIn DB sync error:", err);
+        }
+      }
+      return true;
+    },
 
-      console.log("user in jwt", user); 
+    async jwt({ token, account, user }) {
       if (account?.provider) {
         token.provider = account.provider;
       }
 
       if (user) {
         token.id = user._id || user.id;
-        token.displayName = user.displayName;
         token.email = user.email;
-        token.userType = user.userType;
+        token.name = user.name || user.displayName || token.name;
+        token.displayName = user.displayName || user.name || token.displayName;
+        token.image = user.image || token.image || null;
+        token.userType = user.userType || token.userType || "general";
+
+        if (account?.provider === "google" && user.email) {
+          try {
+            await createDBConn();
+            const dbUser = await User.findOne({ email: user.email }).lean();
+            if (dbUser) {
+              token.id = dbUser._id.toString();
+              token.displayName = dbUser.displayName || user.name;
+              token.name = dbUser.displayName || user.name;
+              token.userType = dbUser.userType || "general";
+            }
+          } catch (err) {
+            console.error("JWT DB lookup error:", err);
+          }
+        }
       }
 
       return token;
     },
+
     async session({ session, token }) {
       session.provider = token.provider;
-
       session.user = {
         id: token.id,
-        displayName: token.displayName,
+        name: token.name || token.displayName || "VitaCare Member",
+        displayName: token.displayName || token.name || "VitaCare Member",
         email: token.email,
-        userType: token.userType,
+        image: token.image || null,
+        userType: token.userType || "general",
       };
-
       return session;
     },
   },
 };
+
 const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };

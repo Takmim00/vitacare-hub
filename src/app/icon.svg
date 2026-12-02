@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vcBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15262C"/>
+      <stop offset="52%" stop-color="#243B42"/>
+      <stop offset="100%" stop-color="#3B7183"/>
+    </linearGradient>
+    <linearGradient id="vcIce" x1="28" y1="18" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E3F3F8"/>
+      <stop offset="100%" stop-color="#9AC8D7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Container -->
+  <rect width="64" height="64" rx="18" fill="url(#vcBg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16.5" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <!-- Left Arm of Symmetric V-Heart (Crisp White) -->
+  <rect
+    x="26.5"
+    y="19"
+    width="11"
+    height="33"
+    rx="5.5"
+    transform="rotate(-28 32 46.5)"
+    fill="#FFFFFF"
+  />
+
+  <!-- Right Arm of Symmetric V-Heart (Ice-Blue Ribbon Folding Over) -->
+  <rect
+    x="26.5"
+    y="19"
+    width="11"
+    height="33"
+    rx="5.5"
+    transform="rotate(28 32 46.5)"
+    fill="url(#vcIce)"
+  />
+
+  <!-- Crisp Smart-AI 4-Point Spark Nestled in Center -->
+  <path
+    d="M32 10.5C32.45 14.35 34.15 16.05 38 16.5C34.15 16.95 32.45 18.65 32 22.5C31.55 18.65 29.85 16.95 26 16.5C29.85 16.05 31.55 14.35 32 10.5Z"
+    fill="#C5DEE6"
+  />
+</svg>

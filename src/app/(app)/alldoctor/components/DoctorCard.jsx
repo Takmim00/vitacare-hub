@@ -1,112 +1,74 @@
-"use client"
-import Link from "next/link"
-import { FaStar, FaStarHalf, FaRegStar } from "react-icons/fa"
-import { FaUserDoctor } from "react-icons/fa6"
-import { BsClockHistory } from "react-icons/bs"
+"use client";
+
+import { ArrowUpRight, Building2, MapPin } from "lucide-react";
+import Link from "next/link";
 
 const DoctorCard = ({ doctor }) => {
-  const { _id, name, category, gender, imageLink, rating, experience } = doctor
-
-  // Generate dynamic star rating
-  const renderStars = (rating) => {
-    const stars = []
-    const fullStars = Math.floor(rating)
-    const hasHalfStar = rating % 1 >= 0.5
-    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0)
-
-    // Add full stars
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<FaStar key={`full-${i}`} />)
-    }
-
-    // Add half star if needed
-    if (hasHalfStar) {
-      stars.push(<FaStarHalf key="half" />)
-    }
-
-    // Add empty stars
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<FaRegStar key={`empty-${i}`} />)
-    }
-
-    return stars
-  }
+  const { _id, name, category, degree, hospital, location, gender, imageLink } =
+    doctor;
 
   return (
-    <Link href={`/alldoctor/${_id}`} className="block">
-      <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group relative">
-        {/* Top curved background decoration */}
-        <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-t-2xl" />
+    <div className="group h-full rounded-[24px] bg-white border border-[#E6ECEE] hover:border-[#243B42]/40 p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(36,59,66,0.09)]">
+      <div>
+        {/* Portrait */}
+        <div className="relative rounded-[18px] overflow-hidden bg-[#EAF3F6] aspect-[4/3.6] mb-4">
+          <img
+            src={imageLink || "/placeholder.svg"}
+            alt={name || "Specialist doctor"}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+          {category && (
+            <span className="absolute top-3 left-3 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#243B42] shadow-xs">
+              {category}
+            </span>
+          )}
+          {gender && gender !== "all" && (
+            <span className="absolute top-3 right-3 rounded-full bg-[#243B42]/80 backdrop-blur-sm px-2.5 py-0.5 text-[10px] font-medium text-white">
+              {gender}
+            </span>
+          )}
+        </div>
 
-        {/* Content container with proper spacing */}
-        <div className="relative px-5 pt-8 pb-6">
-          {/* Image and category */}
-          <div className="flex justify-center mb-4">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-4 border-white overflow-hidden shadow-md">
-                <img
-                  src={imageLink || "/placeholder.svg?height=112&width=112"}
-                  alt={name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-              </div>
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-1 rounded-full shadow-md">
-                <span className="text-white text-xs font-medium whitespace-nowrap">{category}</span>
-              </div>
-            </div>
+        {/* Doctor Details */}
+        <div className="px-1 space-y-1.5">
+          <h2 className="text-lg font-semibold text-[#0D0D0D] line-clamp-1 group-hover:text-[#243B42] transition-colors">
+            {name}
+          </h2>
+          <p className="text-xs font-medium text-[#3E859B] line-clamp-1">
+            {degree || "Board-Certified Specialist"}
+          </p>
+
+          <div className="pt-2 space-y-1 text-xs text-[#5C6B70]">
+            {hospital && (
+              <p className="flex items-center gap-1.5 line-clamp-1">
+                <Building2 className="w-3.5 h-3.5 shrink-0 text-[#5C6B70]" />
+                <span className="truncate">{hospital}</span>
+              </p>
+            )}
+            {location && (
+              <p className="flex items-center gap-1.5 line-clamp-1">
+                <MapPin className="w-3.5 h-3.5 shrink-0 text-[#5C6B70]" />
+                <span className="truncate">{location}</span>
+              </p>
+            )}
           </div>
-
-          {/* Doctor name and info */}
-          <div className="text-center mb-4">
-            <h2 className="text-xl font-bold text-gray-800 group-hover:text-cyan-600 transition-colors">{name}</h2>
-            <div className="flex items-center justify-center mt-1 text-yellow-500 text-sm gap-0.5">
-              {renderStars(rating)}
-              <span className="ml-2 text-gray-600">({rating})</span>
-            </div>
-          </div>
-
-          {/* Details section */}
-          <div className="grid grid-cols-1 gap-3 mt-5 pt-5 border-t border-gray-100">
-            {/* Experience */}
-            <div className="flex items-center gap-3">
-              <div className="bg-blue-100 p-2 rounded-full">
-                <BsClockHistory className="text-blue-600 text-sm" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Experience</p>
-                <p className="text-sm font-medium text-gray-700">{experience}</p>
-              </div>
-            </div>
-
-            {/* Gender */}
-            <div className="flex items-center gap-3">
-              <div className="bg-purple-100 p-2 rounded-full">
-                <FaUserDoctor className="text-purple-600 text-sm" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500">Gender</p>
-                <p className="text-sm font-medium text-gray-700">{gender}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Book appointment button */}
-          <button className="w-full py-2.5 mt-5 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer">
-            Book Appointment
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
         </div>
       </div>
-    </Link>
-  )
-}
 
-export default DoctorCard
+      {/* Action Link */}
+      <div className="pt-4 mt-4 border-t border-[#F0F4F5]">
+        <Link
+          href={`/alldoctor/${_id}`}
+          className="group/btn flex w-full items-center justify-between rounded-full bg-[#FAFAFA] hover:bg-[#243B42] text-[#0D0D0D] hover:text-white border border-[#E6ECEE] hover:border-[#243B42] pl-4 pr-1.5 py-1.5 text-xs font-semibold transition-all duration-200"
+        >
+          <span>Book Appointment</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#243B42] text-white group-hover/btn:bg-white group-hover/btn:text-[#243B42] transition-colors">
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export default DoctorCard;

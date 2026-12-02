@@ -1,63 +1,46 @@
-"use client";
+import { Quote, Star } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
-import { CheckCircle2, Quote, Star } from "lucide-react";
-
-const ReviewCard = ({ name = "Patient", role = "Verified Patient", review, rating = 5 }) => {
-  const initials = name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+const ReviewCard = ({ name, role, review, rating }) => {
+  const safeRating = Math.min(5, Math.max(1, Math.round(Number(rating) || 5)));
 
   return (
-    <Card className="h-[268px] bg-white border border-slate-200/90 shadow-none hover:shadow-md transition-shadow duration-200 rounded-xl overflow-hidden flex flex-col justify-between">
-      {/* Body */}
-      <div className="p-6 flex-1 flex flex-col">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-0.5">
-            {Array.from({ length: 5 }, (_, index) => (
+    <div className="h-full rounded-[24px] bg-white border border-[#E6ECEE] p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-[#243B42]/30 hover:shadow-[0_12px_30px_rgba(36,59,66,0.06)]">
+      <div>
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-0.5 text-[#243B42]">
+            {[...Array(5)].map((_, i) => (
               <Star
-                key={index}
+                key={i}
                 className={`w-4 h-4 ${
-                  index < rating
-                    ? "fill-amber-400 text-amber-400"
-                    : "fill-slate-200 text-slate-200"
+                  i < safeRating
+                    ? "fill-[#243B42] text-[#243B42]"
+                    : "fill-[#E6ECEE] text-[#E6ECEE]"
                 }`}
               />
             ))}
           </div>
-          <Quote className="w-5 h-5 text-teal-600/30" />
+          <Quote className="w-5 h-5 text-[#C5DEE6]" />
         </div>
 
-        <p className="text-slate-600 text-sm leading-relaxed line-clamp-4 flex-1">
+        <p className="text-[15px] text-[#0D0D0D] leading-relaxed mb-6">
           &ldquo;{review}&rdquo;
         </p>
       </div>
 
-      {/* Bottom Reviewer Layout */}
-      <div className="bg-slate-50/90 border-t border-slate-100 px-6 py-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 rounded-full bg-teal-50 border border-teal-200/70 text-teal-800 font-semibold text-sm flex items-center justify-center shrink-0">
-            {initials || "P"}
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-semibold text-sm text-slate-900 truncate">
-              {name}
-            </h3>
-            <p className="text-xs text-teal-700 font-medium inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3 shrink-0" />
-              {role}
-            </p>
-          </div>
+      <div className="flex items-center gap-3 pt-4 border-t border-[#F0F4F5]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF3F6] text-[#243B42] text-sm font-semibold">
+          {(name || "P").charAt(0).toUpperCase()}
         </div>
-
-        <span className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md px-2 py-1 shrink-0">
-          {Number(rating).toFixed(1)} / 5
-        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#0D0D0D] truncate">
+            {name || "Verified Patient"}
+          </p>
+          <p className="text-xs text-[#5C6B70] truncate">
+            {role || "Verified Patient"}
+          </p>
+        </div>
       </div>
-    </Card>
+    </div>
   );
 };
 

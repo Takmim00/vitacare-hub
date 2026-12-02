@@ -1,172 +1,169 @@
 "use client";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ArrowUpRight, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { IoMdArrowForward } from "react-icons/io";
-import { IoPlayOutline } from "react-icons/io5";
 
 const Banner = () => {
-  const [videoOpen, setVideoOpen] = useState(false);
-
   return (
-    <div className="bg-[#F2FAFF] w-full overflow-hidden">
-      <div className="max-w-7xl mx-auto flex flex-col-reverse md:flex-row justify-between px-4 sm:px-6 lg:px-8 py-10 md:py-16 gap-8 md:gap-5">
-        {/* Text Container */}
-        <div className="flex-1 flex flex-col gap-4 md:gap-5 mt-8 md:mt-0">
-          {/* Text */}
-          <div className="max-w-full">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-7xl font-bold text-[#031B4E] leading-tight">
-              Medical &
-            </h1>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-7xl font-bold text-[#031B4E] leading-tight">
-              Health Care
-            </h1>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-5xl xl:text-7xl font-bold text-[#00BDE0] leading-tight">
-              Services
-            </h1>
-          </div>
+    <section
+      className="relative w-full overflow-hidden"
+      style={{
+        background:
+          "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 16%, #EBF4F7 52%, #C5DEE6 100%)",
+      }}
+    >
+      {/* Subtle atmospheric glow behind the doctor */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[12%] top-[8%] h-[420px] w-[420px] rounded-full bg-white/75 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[-6%] bottom-[-10%] h-[320px] w-[420px] rounded-full bg-[#C5DEE6]/60 blur-3xl"
+      />
 
-          {/* Description */}
-          <div className="w-full max-w-full md:max-w-[480px]">
-            <p className="text-lg sm:text-xl lg:text-2xl text-gray-700">
-              Your health is our top priority. Schedule an appointment with us
-              today.
-            </p>
-          </div>
-
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row justify-start items-center gap-4 mt-4 md:mt-7 w-full">
-            <Link href="/alldoctor" className="w-full sm:w-auto">
-              <button className="w-full sm:w-auto bg-teal-700 text-white font-semibold px-6 py-3 rounded-lg border border-teal-700 hover:bg-teal-800 transition-colors cursor-pointer flex flex-row justify-center items-center gap-2">
-                Book Appointment
-                <span>
-                  <IoMdArrowForward />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 lg:pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-end">
+          {/* Left Column: Headline, CTAs, and Hairline Divider Strip */}
+          <div className="lg:col-span-6 pt-4 lg:pt-12 pb-8 sm:pb-12 lg:pb-16 text-center lg:text-left z-10">
+            <h1 className="text-[40px] sm:text-[52px] lg:text-[54px] xl:text-[60px] font-semibold tracking-[-0.035em] text-[#0D0D0D] leading-[1.06]">
+              Your Health
+              <br />
+              <span className="sm:whitespace-nowrap">
+                Deserves the{" "}
+                <span className="font-editorial text-[#0D0D0D] text-[1.12em]">
+                  right
                 </span>
-              </button>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              className="w-full sm:w-auto text-teal-800 bg-white font-semibold px-6 py-3 rounded-lg border border-slate-200 hover:border-teal-600 hover:bg-teal-50 transition-colors cursor-pointer flex flex-row justify-center items-center gap-2"
-            >
-              <span>
-                <IoPlayOutline className="text-lg" />
               </span>
-              Watch Now
-            </button>
-          </div>
-        </div>
+              <br />
+              <span className="font-editorial text-[#0D0D0D] text-[1.12em]">
+                specialist
+              </span>
+            </h1>
 
-        {/* Image Container */}
-        <div className="relative w-full max-w-[320px] sm:max-w-[400px] md:max-w-[450px] lg:max-w-[541px] mx-auto md:mx-0">
-          <img
-            className="w-full h-auto object-contain"
-            src="https://static.vecteezy.com/system/resources/previews/041/408/858/non_2x/ai-generated-a-smiling-doctor-with-glasses-and-a-white-lab-coat-isolated-on-transparent-background-free-png.png"
-            alt="Medical professional"
-          />
+            <p className="mt-5 text-[15px] sm:text-[16px] text-[#4A5A60] leading-relaxed max-w-[400px] mx-auto lg:mx-0">
+              Connect with top rated doctors who listen and prioritize your
+              health journey
+            </p>
 
-          {/* Number of Doctors - Responsive positioning */}
-          <div className="hidden md:block absolute bottom-1/4 left-0 border border-[#00BDE0] backdrop-blur-2xl rounded-2xl px-3 py-1 shadow-lg bg-white/30">
-            <div className="flex flex-row justify-center items-center gap-2">
-              <img
-                className="border-2 border-white w-10 h-10 lg:w-16 lg:h-16 rounded-full object-cover"
-                src="https://static.vecteezy.com/system/resources/previews/041/408/858/non_2x/ai-generated-a-smiling-doctor-with-glasses-and-a-white-lab-coat-isolated-on-transparent-background-free-png.png"
-                alt="Doctor"
-              />
-              <div>
-                <h1 className="text-base lg:text-lg font-bold">120+</h1>
-                <p className="text-xs lg:text-base font-bold">Doctors</p>
+            {/* MedSphere Glossy Teal Gradient Pill + Crisp White Pill */}
+            <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <Link
+                href="/alldoctor"
+                className="group inline-flex items-center gap-2.5 pl-1.5 pr-6 py-1.5 rounded-full text-white text-sm font-medium shadow-[0_8px_22px_rgba(36,59,66,0.22)] hover:shadow-[0_10px_26px_rgba(36,59,66,0.3)] transition-all duration-200"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+                }}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#243B42] transition-transform duration-200 group-hover:scale-105">
+                  <Search className="w-4 h-4" />
+                </span>
+                <span>Find a Doctor</span>
+              </Link>
+
+              <Link
+                href="/ask-med"
+                className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#FAFAFA] text-[#0D0D0D] text-sm font-medium shadow-[0_4px_16px_rgba(36,59,66,0.07)] transition-colors"
+              >
+                <ArrowUpRight className="w-4 h-4 text-[#243B42] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>How it Works</span>
+              </Link>
+            </div>
+
+            {/* Bottom 2-Column Strip with Vertical Divider */}
+            <div className="mt-10 sm:mt-14 grid grid-cols-2 gap-5 sm:gap-0 max-w-[440px] mx-auto lg:mx-0 text-left">
+              <div className="sm:pr-6 sm:border-r sm:border-[#243B42]/20">
+                <p className="text-[14px] font-semibold text-[#0D0D0D]">
+                  Free Checkup
+                </p>
+                <p className="mt-1.5 text-[12px] text-[#4A5A60] leading-relaxed">
+                  Comprehensive evaluation with no upfront costs. Limited time
+                  offer.
+                </p>
+              </div>
+              <div className="sm:pl-6">
+                <p className="text-[14px] font-semibold text-[#0D0D0D]">
+                  Custom Treatment Plan
+                </p>
+                <p className="mt-1.5 text-[12px] text-[#4A5A60] leading-relaxed">
+                  From diagnosis to recovery, we map every step for your unique
+                  needs.
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Number of Patients - Responsive positioning */}
-          <div className="hidden md:block absolute top-1/4 right-0 border border-[#00BDE0] backdrop-blur-2xl rounded-2xl px-3 py-1 shadow-lg bg-white/30">
-            <div className="flex flex-row justify-center items-center gap-2">
+          {/* Right Column: Prominent Cutout Doctor Standing Flush at Bottom + 3 Floating Cards */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-end items-end min-h-[460px] sm:min-h-[540px] lg:min-h-[600px]">
+            <div className="relative w-full max-w-[660px] flex justify-center items-end">
               <img
-                className="border-2 border-white w-10 h-10 lg:w-16 lg:h-16 rounded-full object-cover"
-                src="https://img.freepik.com/free-photo/senior-man-sitting-wheelchair-doctor_23-2148962355.jpg?t=st=1742996738~exp=1743000338~hmac=d73a009d8645911cac0a6d373ca9fe0417b14fd4addc1823565890ee1d310175&w=826"
-                alt="Patient"
+                src="/images/hero-doctor-cutout.png?v=2"
+                alt="Friendly specialist doctor at VitaCare Hub"
+                className="w-full max-w-[620px] lg:scale-[1.06] origin-bottom h-auto object-contain object-bottom select-none pointer-events-none"
               />
-              <div>
-                <h1 className="text-base lg:text-lg font-bold">10K+</h1>
-                <p className="text-xs lg:text-sm font-bold">Patients Recover</p>
-              </div>
-            </div>
-          </div>
 
-          {/* Mobile version of the stats cards */}
-          <div className="flex md:hidden justify-between mt-4 w-full">
-            <div className="border border-[#00BDE0] backdrop-blur-2xl rounded-2xl px-3 py-1 shadow-lg bg-white/30 flex-1 mr-2">
-              <div className="flex flex-row justify-center items-center gap-2">
-                <img
-                  className="border-2 border-white w-10 h-10 rounded-full object-cover"
-                  src="https://static.vecteezy.com/system/resources/previews/041/408/858/non_2x/ai-generated-a-smiling-doctor-with-glasses-and-a-white-lab-coat-isolated-on-transparent-background-free-png.png"
-                  alt="Doctor"
-                />
-                <div>
-                  <h1 className="text-base font-bold">120+</h1>
-                  <p className="text-xs font-bold">Doctors</p>
+              {/* Floating Card 1 (Left of Doctor's Shoulder): 30M+ Community */}
+              <div className="absolute left-0 sm:-left-6 lg:-left-12 bottom-28 sm:bottom-36 max-w-[205px] sm:max-w-[228px] rounded-[20px] bg-white/95 backdrop-blur-md p-3.5 shadow-[0_14px_34px_rgba(36,59,66,0.11)] border border-white">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="flex -space-x-2">
+                    <img
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"
+                      alt="Patient"
+                      className="h-7 w-7 rounded-full object-cover ring-2 ring-white"
+                    />
+                    <img
+                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
+                      alt="Patient"
+                      className="h-7 w-7 rounded-full object-cover ring-2 ring-white"
+                    />
+                    <img
+                      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80"
+                      alt="Patient"
+                      className="h-7 w-7 rounded-full object-cover ring-2 ring-white"
+                    />
+                  </div>
+                  <span className="inline-flex items-center justify-center rounded-full bg-[#3E859B] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    30M+
+                  </span>
                 </div>
+                <p className="text-[11px] text-[#4A5A60] leading-snug">
+                  Join millions who found the right doctor for their unique
+                  health needs.
+                </p>
               </div>
-            </div>
-            <div className="border border-[#00BDE0] backdrop-blur-2xl rounded-2xl px-3 py-1 shadow-lg bg-white/30 flex-1 ml-2">
-              <div className="flex flex-row justify-center items-center gap-2">
+
+              {/* Floating Card 2 (Upper Right): Shield Medical History Pill */}
+              <div className="hidden sm:flex absolute right-0 lg:-right-2 top-[43%] max-w-[218px] items-center gap-2.5 rounded-2xl bg-white/95 backdrop-blur-md px-3.5 py-2.5 shadow-[0_14px_34px_rgba(36,59,66,0.10)] border border-white">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#243B42] text-white">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                </div>
+                <p className="text-[11px] font-medium text-[#0D0D0D] leading-snug">
+                  Your full medical history available to every clinician
+                </p>
+              </div>
+
+              {/* Floating Card 3 (Lower Right): 24/7 Virtual Care Team */}
+              <div className="absolute right-1 sm:right-2 bottom-5 sm:bottom-8 max-w-[235px] sm:max-w-[265px] rounded-[20px] bg-white/95 backdrop-blur-md p-3 shadow-[0_14px_34px_rgba(36,59,66,0.12)] border border-white flex items-center gap-3">
                 <img
-                  className="border-2 border-white w-10 h-10 rounded-full object-cover"
-                  src="https://img.freepik.com/free-photo/senior-man-sitting-wheelchair-doctor_23-2148962355.jpg?t=st=1742996738~exp=1743000338~hmac=d73a009d8645911cac0a6d373ca9fe0417b14fd4addc1823565890ee1d310175&w=826"
-                  alt="Patient"
+                  src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=120&q=80"
+                  alt="Virtual care specialist"
+                  className="h-12 w-12 rounded-xl object-cover shrink-0"
                 />
-                <div>
-                  <h1 className="text-base font-bold">10K+</h1>
-                  <p className="text-xs font-bold">Patients</p>
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-semibold text-[#0D0D0D] leading-tight">
+                    24/7 Virtual Care Team at Your Service
+                  </p>
+                  <p className="text-[10.5px] text-[#5C6B70] mt-1 leading-tight">
+                    Board certified doctors available anytime
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <Dialog open={videoOpen} onOpenChange={setVideoOpen}>
-        <DialogContent className="sm:max-w-3xl rounded-2xl p-0 overflow-hidden bg-slate-950 border-slate-800 text-white">
-          <DialogHeader className="p-5 pb-3 border-b border-slate-800">
-            <DialogTitle className="text-lg font-bold text-white">
-              VitaCare Hub — Platform Overview
-            </DialogTitle>
-            <DialogDescription className="text-slate-400 text-sm">
-              See how VitaCare Hub connects patients with doctors, 24/7 ambulance dispatch, blood donors, and AI health guidance.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="aspect-video w-full bg-black">
-            {videoOpen && (
-              <iframe
-                className="w-full h-full"
-                src="https://www.youtube.com/embed/74DWwSxsVSs?autoplay=1&rel=0"
-                title="VitaCare Hub Healthcare Platform Overview"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            )}
-          </div>
-          <div className="p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
-            <span>Verified Specialists · 24/7 Ambulance · Blood Network · AI Assistant</span>
-            <Link
-              href="/alldoctor"
-              onClick={() => setVideoOpen(false)}
-              className="text-teal-400 hover:text-teal-300 font-semibold"
-            >
-              Explore Doctors →
-            </Link>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+    </section>
   );
 };
 

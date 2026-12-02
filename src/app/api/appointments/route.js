@@ -2,15 +2,21 @@ import { createDBConn } from "@/lib/createDBConn";
 import Appointment from "@/schemas/appointmentSchema";
 import { NextResponse } from "next/server";
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export async function GET(req) {
   try {
     await createDBConn();
     const { searchParams } = new URL(req.url);
-    const email = searchParams.get("email");
-    const status = searchParams.get("status");
+    const email = searchParams.get("email")?.trim();
+    const status = searchParams.get("status")?.trim();
 
     const filter = {};
-    if (email) filter.email = email;
+    if (email) {
+      filter.email = { $regex: new RegExp(`^${escapeRegex(email)}$`, "i") };
+    }
     if (status) filter.status = status;
 
     const appointments = await Appointment.find(filter)
@@ -31,7 +37,12 @@ export async function POST(req) {
     const body = await req.json();
     await createDBConn();
 
-    const appointment = await Appointment.create(body);
+    const normalizedBody = {
+      ...body,
+      email: (body.email || "").trim().toLowerCase(),
+    };
+
+    const appointment = await Appointment.create(normalizedBody);
     return NextResponse.json(
       { message: "Appointment booked successfully", appointment },
       { status: 201 }
@@ -40,7 +51,7 @@ export async function POST(req) {
     console.error("POST /api/appointments error:", err);
     return NextResponse.json(
       { message: err.message || "Failed to book appointment" },
-      { status: 500 }
+      { status: 400 }
     );
   }
 }
@@ -53,7 +64,7 @@ export async function PATCH(req) {
     const updated = await Appointment.findByIdAndUpdate(
       id,
       { status },
-      { new: true }
+      { new: true, runValidators: true }
     );
     if (!updated) {
       return NextResponse.json(

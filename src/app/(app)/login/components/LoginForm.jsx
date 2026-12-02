@@ -1,10 +1,9 @@
 "use client";
 
 import VitaCareLogo from "@/components/Logo/VitaCareLogo";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +24,7 @@ export default function LoginForm() {
     const password = form.password.value;
 
     try {
-      const res = await fetch(`/api/getUser`, {
+      const res = await fetch("/api/getUser", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -72,88 +71,113 @@ export default function LoginForm() {
         <VitaCareLogo variant="light" />
       </div>
 
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">Sign in to your account</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Enter your credentials below to access VitaCare Hub
+      <div className="space-y-1.5">
+        <span className="inline-block text-xs font-medium text-[#5C6B70]">
+          (Member Access)
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#0D0D0D]">
+          Sign in to{" "}
+          <span className="font-editorial text-[#243B42] text-[1.12em]">
+            your account
+          </span>
+        </h2>
+        <p className="text-sm text-[#5C6B70]">
+          Enter your credentials below to continue your care journey.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-slate-700 font-medium">
-            Email address
+          <Label htmlFor="email" className="text-xs font-semibold text-[#0D0D0D]">
+            Email Address
           </Label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Mail className="w-4 h-4 text-[#5C6B70] absolute left-4 top-1/2 -translate-y-1/2" />
             <Input
               id="email"
               name="email"
               type="email"
               placeholder="name@example.com"
-              className="pl-10 h-11 rounded-lg border-slate-200 focus:border-teal-600"
+              className="pl-11 h-12 rounded-2xl bg-[#FAFAFA] focus:bg-white border-[#E6ECEE] focus-visible:ring-[#243B42]"
               required
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-slate-700 font-medium">
+          <Label
+            htmlFor="password"
+            className="text-xs font-semibold text-[#0D0D0D]"
+          >
             Password
           </Label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-[#5C6B70] absolute left-4 top-1/2 -translate-y-1/2" />
             <Input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
-              className="pl-10 pr-10 h-11 rounded-lg border-slate-200 focus:border-teal-600"
+              className="pl-11 pr-11 h-12 rounded-2xl bg-[#FAFAFA] focus:bg-white border-[#E6ECEE] focus-visible:ring-[#243B42]"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5C6B70] hover:text-[#243B42]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
             </button>
           </div>
         </div>
 
-        <Button
+        <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg cursor-pointer"
+          className="group w-full h-12 rounded-full text-white text-sm font-medium shadow-[0_10px_24px_rgba(36,59,66,0.22)] disabled:opacity-60 flex items-center justify-center gap-2.5 transition-all mt-2"
+          style={{
+            background:
+              "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+          }}
         >
           {isLoading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Signing in...
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Signing in...</span>
             </>
           ) : (
-            "Sign In"
+            <>
+              <span>Sign In</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#243B42] transition-transform duration-200 group-hover:rotate-45">
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </span>
+            </>
           )}
-        </Button>
+        </button>
       </form>
 
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-slate-200" />
+          <span className="w-full border-t border-[#E6ECEE]" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-3 text-slate-400 font-medium">Or continue with</span>
+        <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+          <span className="bg-white px-3 text-[#5C6B70] font-medium">
+            Or continue with
+          </span>
         </div>
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={() => handleSocialLogin("google")}
-        className="w-full h-11 rounded-lg border-slate-200 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer"
+        className="w-full h-12 rounded-full border border-[#E6ECEE] bg-white hover:bg-[#FAFAFA] hover:border-[#243B42]/40 text-[#0D0D0D] text-sm font-medium inline-flex items-center justify-center gap-2.5 transition-colors"
       >
-        <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
             fill="#4285F4"
             d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
@@ -171,12 +195,15 @@ export default function LoginForm() {
             d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
           />
         </svg>
-        Continue with Google
-      </Button>
+        <span>Continue with Google</span>
+      </button>
 
-      <p className="text-center text-sm text-slate-600">
+      <p className="text-center text-sm text-[#5C6B70]">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-teal-700 hover:text-teal-800 font-semibold">
+        <Link
+          href="/register"
+          className="text-[#243B42] hover:underline font-semibold"
+        >
           Create account
         </Link>
       </p>

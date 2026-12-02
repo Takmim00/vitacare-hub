@@ -32,11 +32,11 @@ function Calendar({
         week: "grid grid-cols-7 mt-1",
         day: "h-9 w-9 p-0 text-center text-sm flex items-center justify-center rounded-md",
         day_button:
-          "h-9 w-9 p-0 font-normal rounded-md inline-flex items-center justify-center text-slate-700 hover:bg-teal-50 hover:text-teal-800 transition-colors cursor-pointer",
+          "h-9 w-9 p-0 font-normal rounded-lg inline-flex items-center justify-center text-[#0D0D0D] hover:bg-[#EAF3F6] hover:text-[#243B42] transition-colors cursor-pointer",
         selected:
-          "bg-teal-700 text-white hover:bg-teal-800 hover:text-white rounded-md [&>button]:bg-teal-700 [&>button]:text-white [&>button]:hover:bg-teal-800",
+          "bg-[#243B42] text-white hover:bg-[#1B2D33] hover:text-white rounded-lg [&>button]:bg-[#243B42] [&>button]:text-white [&>button]:hover:bg-[#1B2D33]",
         today:
-          "bg-slate-100 text-slate-900 font-semibold rounded-md",
+          "bg-[#EAF3F6] text-[#243B42] font-semibold rounded-lg",
         outside: "text-slate-300 opacity-60",
         disabled:
           "text-slate-300 opacity-40 [&>button]:cursor-not-allowed [&>button]:hover:bg-transparent",

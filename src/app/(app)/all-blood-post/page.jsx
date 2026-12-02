@@ -1,351 +1,355 @@
-'use client';
+"use client";
 
 import BloodDonateForm from "@/components/BloodDonateForm/BloodDonateForm";
-// import BloodFilters from '@/components/BloodFilters/BloodFilters'
-// import BloodPostList from '@/components/BloodPostList/BloodPostList'
-
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { formatDistanceToNow } from "date-fns";
-import { Clock, Droplet, Filter, PlusCircle, Search, CheckCircle2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  Droplet,
+  MapPin,
+  Phone,
+  Plus,
+  Search,
+  User,
+  X,
+} from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-// Mock data for blood requests
-const mockBloodRequests = [
-    {
-        id: "1",
-        patientName: "John Doe",
-        bloodType: "O+",
-        unitsNeeded: 2,
-        hospital: "City General Hospital",
-        location: "123 Main St, Downtown, City",
-        contactName: "Jane Doe",
-        contactPhone: "555-123-4567",
-        urgencyLevel: "immediate",
-        postedAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-    },
-    {
-        id: "2",
-        patientName: "Sarah Smith",
-        bloodType: "A-",
-        unitsNeeded: 3,
-        hospital: "Memorial Hospital",
-        location: "456 Oak Avenue, Westside, City",
-        contactName: "Mike Smith",
-        contactPhone: "555-987-6543",
-        urgencyLevel: "urgent",
-        postedAt: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
-    },
-    {
-        id: "3",
-        patientName: "Robert Johnson",
-        bloodType: "AB+",
-        unitsNeeded: 1,
-        hospital: "University Medical Center",
-        location: "789 College Blvd, Eastside, City",
-        contactName: "Mary Johnson",
-        contactPhone: "555-456-7890",
-        urgencyLevel: "high",
-        postedAt: new Date(Date.now() - 20 * 60 * 60 * 1000), // 20 hours ago
-    },
-    {
-        id: "4",
-        patientName: "Emily Chen",
-        bloodType: "B+",
-        unitsNeeded: 2,
-        hospital: "St. Luke's Hospital",
-        location: "101 Health Way, Northside, City",
-        contactName: "David Chen",
-        contactPhone: "555-234-5678",
-        urgencyLevel: "immediate",
-        postedAt: new Date(Date.now() - 1 * 60 * 60 * 1000), // 1 hour ago
-    },
-    {
-        id: "5",
-        patientName: "Michael Brown",
-        bloodType: "O-",
-        unitsNeeded: 4,
-        hospital: "Mercy Hospital",
-        location: "202 Mercy Drive, Southside, City",
-        contactName: "Lisa Brown",
-        contactPhone: "555-345-6789",
-        urgencyLevel: "urgent",
-        postedAt: new Date(Date.now() - 12 * 60 * 60 * 1000), // 12 hours ago
-    },
-]
+const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+const urgencyLevels = ["Immediate", "Urgent", "High"];
 
-const page = () => {
-    const [searchQuery, setSearchQuery] = useState("")
-    const [bloodTypeFilter, setBloodTypeFilter] = useState("all")
-    const [urgencyFilter, setUrgencyFilter] = useState("all")
-    const [displayData, setDisplayData] = useState(mockBloodRequests);
-    const [selectedPost, setSelectedPost] = useState(null);
-    const [open, setOpen] = useState(false);
-
-
-    const { data, isLoading, isError, refetch } = useQuery({
-        queryKey: ['bloodPosts'],
-        queryFn: async () => {
-            const { data } = await axios.get(`/api/allBloodPosts?searchQuery=${searchQuery}`);
-            // const { data } = await axios.get(`https://jsonplaceholder.typicode.com/posts`);
-            return data;
-        }
-    });
-
-    console.log(data);
-
-    if (isLoading) return <LoadingSpinner fullScreen label="Loading blood requests..." />
-
-    // Filter posts based on search query and filters
-    const filteredPosts = (Array.isArray(data) ? data : []).filter((post) => {
-        const matchesSearch =
-            (post.patientName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (post.hospital || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (post.location || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (post.bloodType || "").toLowerCase().includes(searchQuery.toLowerCase())
-
-        const matchesBloodType = bloodTypeFilter === "all" || post.bloodType === bloodTypeFilter
-        const matchesUrgency = urgencyFilter === "all" || (post.urgencyLevel || "").toLowerCase() === urgencyFilter.toLowerCase()
-
-        return matchesSearch && matchesBloodType && matchesUrgency
-    })
-
-    // Get unique blood types and urgency levels for filter options
-    const bloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
-    const urgencyLevels = ["Immediate", "Urgent", "High"]
-
-    // Function to get urgency badge color
-    const getUrgencyColor = (urgency) => {
-        switch (urgency?.toLowerCase()) {
-            case "immediate":
-                return "capitalize bg-red-500 hover:bg-red-600"
-            case "high":
-                return "capitalize bg-orange-500 hover:bg-orange-600"
-            case "urgent":
-                return "capitalize bg-yellow-500 hover:bg-yellow-600"
-            // case "low":
-            //     return "capitalize bg-green-500 hover:bg-green-600"
-            default:
-                return "capitalize bg-slate-500 hover:bg-slate-600"
-        }
-    }
-    const getUrgencyLabel = (level) => {
-        switch (level) {
-            case "immediate":
-                return "Immediate (Within hours)"
-            case "urgent":
-                return "Urgent (Within 24 hours)"
-            case "high":
-                return "High (Within 48 hours)"
-            default:
-                return level
-        }
-    }
-
-    const getBloodTypeColor = (type) => {
-        if (type.includes("O")) return "bg-green-100 text-green-800 border-green-200"
-        if (type.includes("A")) return "bg-blue-100 text-blue-800 border-blue-200"
-        if (type.includes("B")) return "bg-purple-100 text-purple-800 border-purple-200"
-        if (type.includes("AB")) return "bg-indigo-100 text-indigo-800 border-indigo-200"
-        return "bg-gray-100 text-gray-800 border-gray-200"
-    };
-
-    const handleDonateBlood = (post) => {
-        setSelectedPost(post)
-        // setIsModalOpen(true)
-        setOpen(true);
-    }
-
-    return (
-        <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-            <div>
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
-                            Blood <span className="text-teal-700">Requests</span>
-                        </h1>
-                        <p className="text-slate-600 text-sm md:text-base mt-1">Donate blood or post an urgent blood request for a patient</p>
-                    </div>
-                    <Link href="/blood">
-                        <Button className="bg-teal-700 hover:bg-teal-800 text-white font-medium px-5 h-10 rounded-lg cursor-pointer">
-                            <PlusCircle className="w-4 h-4 mr-2" />
-                            Post Blood Request
-                        </Button>
-                    </Link>
-                </div>
-
-                {/* <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    <div className="lg:col-span-1">
-                        <BloodFilters />
-                    </div>
-
-                    <div className="lg:col-span-3">
-                        <BloodPostList />
-                    </div>
-                </div> */}
-
-                {/* Blood Search and Filters Code */}
-                {/* Search and Filter Section */}
-                <div className="mb-8 space-y-4">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder="Search by name, location, blood type..."
-                            className="pl-10"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        <div className="flex-1">
-                            <Select value={bloodTypeFilter} onValueChange={setBloodTypeFilter}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Filter by blood type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Blood Types</SelectItem>
-                                    {bloodTypes.map((type) => (
-                                        <SelectItem key={type} value={type}>
-                                            {type}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex-1">
-                            <Select value={urgencyFilter} onValueChange={setUrgencyFilter}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Filter by urgency" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Urgency Levels</SelectItem>
-                                    {urgencyLevels.map((level) => (
-                                        <SelectItem key={level.toLowerCase()} value={level.toLowerCase()}>
-                                            {level}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <Button
-                            variant="outline"
-                            className="flex items-center gap-2"
-                            onClick={() => {
-                                setSearchQuery("")
-                                setBloodTypeFilter("all")
-                                setUrgencyFilter("all")
-                            }}
-                        >
-                            <Filter size={16} />
-                            Clear Filters
-                        </Button>
-                    </div>
-                </div>
-
-                {/* End of Blood Search and Filters Code */}
-
-                {/* Blood Posts Grid */}
-                {filteredPosts.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredPosts.map((post) => (
-                            <Card key={post._id} className="overflow-hidden">
-                                <CardHeader className="pb-1">
-                                    <div className="flex justify-between items-center">
-                                        <Badge variant="outline" className="text-lg font-bold border-2">
-                                            {post.bloodType}
-                                        </Badge>
-                                        <div className="flex flex-row gap-2">
-                                            <Badge className={getUrgencyColor(post.urgencyLevel)}>{post.urgencyLevel}</Badge>
-                                            <Badge variant="outline" className={getBloodTypeColor(post.bloodType)}>
-                                                <Droplet className="h-3 w-3 mr-1" />
-                                                {post.bloodType} ({post.unitsNeeded} {post.unitsNeeded === 1 ? "unit" : "units"})
-                                            </Badge>
-                                        </div>
-                                    </div>
-                                    {/* <div className="flex flex-wrap gap-2">
-                                        <Badge variant="outline" className={getUrgencyColor(post.urgencyLevel)}>
-                                            <AlertCircle className="h-3 w-3 mr-1" />
-                                            {getUrgencyLabel(post.urgencyLevel)}
-                                        </Badge>
-
-                                        <Badge variant="outline" className={getBloodTypeColor(post.bloodType)}>
-                                            <Droplet className="h-3 w-3 mr-1" />
-                                            {post.bloodType} ({post.unitsNeeded} {post.unitsNeeded === 1 ? "unit" : "units"})
-                                        </Badge>
-                                    </div> */}
-
-                                    <CardTitle className="mt-2">{post.location}</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div>
-                                        <h3 className="text-lg font-semibold">{post.patientName}</h3>
-                                        <div className="flex items-center text-gray-500 text-sm mt-1">
-                                            <Clock className="h-4 w-4 mr-1" />
-                                            <span>Posted {formatDistanceToNow(post.postedAt, { addSuffix: true })}</span>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                                <CardContent>
-                                    {/* <p className="text-muted-foreground mb-4">{post.description}</p> */}
-                                    <div className="text-sm text-muted-foreground">
-                                        {/* <p>Posted: {post.postedAt}</p> */}
-                                        <p>Contact Name: {post.contactName}</p>
-                                        <p>Contact Phone: {post.contactPhone}</p>
-                                    </div>
-                                </CardContent>
-                                <CardFooter className="bg-muted/50 pt-3 flex items-center justify-between gap-2">
-                                    {post.isDonate ? (
-                                        <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200 py-1.5 px-3 w-full justify-center">
-                                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                                            Donor Responded
-                                        </Badge>
-                                    ) : (
-                                        <Button onClick={() => handleDonateBlood(post)}
-                                            className="bg-[#00BDE0] text-white font-bold px-4 py-2 rounded border-2 border-[#00BDE0] hover:bg-transparent hover:text-[#00BDE0] disabled:cursor-not-allowed transition-all duration-300 cursor-pointer w-full">
-                                            Donate Blood
-                                        </Button>
-                                    )}
-                                </CardFooter>
-                            </Card>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-12">
-                        <h3 className="text-xl font-medium">No blood donation requests match your filters</h3>
-                        <p className="text-muted-foreground mt-2">Try adjusting your search or filters</p>
-                        <Button
-                            variant="outline"
-                            className="mt-4"
-                            onClick={() => {
-                                setSearchQuery("")
-                                setBloodTypeFilter("all")
-                                setUrgencyFilter("all")
-                            }}
-                        >
-                            Clear All Filters
-                        </Button>
-                    </div>
-                )}
-            </div>
-
-            <BloodDonateForm
-                open={open}
-                setOpen={setOpen}
-                post={selectedPost}
-                refetch={refetch}
-            />
-        </div>
-    )
+function safeTimeAgo(dateVal) {
+  if (!dateVal) return "Recently";
+  const d = new Date(dateVal);
+  if (Number.isNaN(d.getTime())) return "Recently";
+  return formatDistanceToNow(d, { addSuffix: true });
 }
 
-export default page
+const getUrgencyStyle = (urgency) => {
+  switch ((urgency || "").toLowerCase()) {
+    case "immediate":
+      return "bg-red-50 text-red-700 border-red-200";
+    case "urgent":
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    case "high":
+      return "bg-orange-50 text-orange-700 border-orange-200";
+    default:
+      return "bg-[#EAF3F6] text-[#243B42] border-[#C5DEE6]";
+  }
+};
+
+const BloodPostsPage = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [bloodTypeFilter, setBloodTypeFilter] = useState("all");
+  const [urgencyFilter, setUrgencyFilter] = useState("all");
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [open, setOpen] = useState(false);
+
+  const { data = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["bloodPosts"],
+    queryFn: async () => {
+      const res = await axios.get("/api/allBloodPosts");
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
+
+  const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return data.filter((post) => {
+      const matchesSearch =
+        !q ||
+        (post.patientName || "").toLowerCase().includes(q) ||
+        (post.hospital || "").toLowerCase().includes(q) ||
+        (post.location || "").toLowerCase().includes(q) ||
+        (post.bloodType || "").toLowerCase().includes(q);
+      const matchesBloodType =
+        bloodTypeFilter === "all" || post.bloodType === bloodTypeFilter;
+      const matchesUrgency =
+        urgencyFilter === "all" ||
+        (post.urgencyLevel || "").toLowerCase() === urgencyFilter.toLowerCase();
+
+      return matchesSearch && matchesBloodType && matchesUrgency;
+    });
+  }, [data, searchQuery, bloodTypeFilter, urgencyFilter]);
+
+  const hasFilters = Boolean(
+    searchQuery || bloodTypeFilter !== "all" || urgencyFilter !== "all"
+  );
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* MedSphere Editorial Header */}
+      <section
+        className="w-full border-b border-[#E6ECEE]"
+        style={{
+          background:
+            "linear-gradient(180deg, #FFFFFF 0%, #EEF6F9 58%, #CFE4EC 100%)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-xl">
+            <span className="inline-block text-xs font-medium text-[#5C6B70] mb-2">
+              (Community Blood Network)
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#0D0D0D] leading-[1.08]">
+              Urgent{" "}
+              <span className="font-editorial text-[#243B42] text-[1.12em]">
+                Blood
+              </span>{" "}
+              Requests
+            </h1>
+            <p className="mt-3 text-sm sm:text-[15.5px] text-[#4A5A60]">
+              Respond to active blood donation requests in your community or post
+              an urgent request for a patient in need.
+            </p>
+          </div>
+
+          <Link
+            href="/blood"
+            className="group inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full text-white text-sm font-medium shadow-[0_8px_22px_rgba(36,59,66,0.2)] self-start md:self-auto"
+            style={{
+              background:
+                "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+            }}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#243B42]">
+              <Plus className="w-4 h-4" />
+            </span>
+            <span>Post Blood Request</span>
+          </Link>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+        {/* Filter Bar */}
+        <div className="rounded-[24px] bg-[#FAFAFA] border border-[#E6ECEE] p-4 space-y-4">
+          <div className="flex flex-col md:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5C6B70] w-4 h-4" />
+              <Input
+                placeholder="Search by patient name, hospital, location, or blood group..."
+                className="pl-11 h-11 rounded-full bg-white border-[#E6ECEE]"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-wrap sm:flex-nowrap gap-3">
+              <Select value={bloodTypeFilter} onValueChange={setBloodTypeFilter}>
+                <SelectTrigger className="w-full sm:w-[170px] h-11 rounded-full bg-white border-[#E6ECEE]">
+                  <SelectValue placeholder="Blood type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Blood Types</SelectItem>
+                  {bloodTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={urgencyFilter} onValueChange={setUrgencyFilter}>
+                <SelectTrigger className="w-full sm:w-[175px] h-11 rounded-full bg-white border-[#E6ECEE]">
+                  <SelectValue placeholder="Urgency" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Urgency Levels</SelectItem>
+                  {urgencyLevels.map((level) => (
+                    <SelectItem key={level} value={level.toLowerCase()}>
+                      {level}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setBloodTypeFilter("all");
+                    setUrgencyFilter("all");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 h-11 rounded-full bg-white border border-[#E6ECEE] hover:border-[#243B42] text-xs font-medium text-[#243B42]"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Blood Group Quick Chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBloodTypeFilter("all")}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                bloodTypeFilter === "all"
+                  ? "bg-[#243B42] text-white"
+                  : "bg-white border border-[#E6ECEE] text-[#4A5A60] hover:border-[#243B42]/40"
+              }`}
+            >
+              All Groups
+            </button>
+            {bloodTypes.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() =>
+                  setBloodTypeFilter(bloodTypeFilter === type ? "all" : type)
+                }
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                  bloodTypeFilter === type
+                    ? "bg-[#243B42] text-white"
+                    : "bg-white border border-[#E6ECEE] text-[#243B42] hover:border-[#243B42]/40"
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Blood Posts Grid */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, idx) => (
+              <div
+                key={idx}
+                className="rounded-[24px] bg-[#FAFAFA] border border-[#E6ECEE] p-6 animate-pulse space-y-4"
+              >
+                <div className="h-8 w-20 rounded-full bg-[#EAF3F6]" />
+                <div className="h-5 w-3/4 rounded bg-[#E6ECEE]" />
+                <div className="h-16 w-full rounded bg-[#E6ECEE]" />
+                <div className="h-10 w-full rounded-full bg-[#E6ECEE]" />
+              </div>
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="rounded-[24px] bg-[#FAFAFA] border border-[#E6ECEE] p-12 text-center">
+            <p className="text-base font-semibold text-[#0D0D0D]">
+              Unable to load blood requests right now.
+            </p>
+          </div>
+        ) : filteredPosts.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredPosts.map((post) => (
+              <div
+                key={post._id}
+                className="rounded-[24px] bg-white border border-[#E6ECEE] hover:border-[#243B42]/35 p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(36,59,66,0.08)]"
+              >
+                <div className="space-y-4">
+                  {/* Top Badges */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#243B42] text-white px-3.5 py-1 text-sm font-semibold">
+                      <Droplet className="w-3.5 h-3.5 text-[#C5DEE6] fill-[#C5DEE6]" />
+                      <span>{post.bloodType || "N/A"}</span>
+                      <span className="text-xs font-normal text-white/75">
+                        · {post.unitsNeeded || 1}{" "}
+                        {Number(post.unitsNeeded) === 1 ? "unit" : "units"}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${getUrgencyStyle(
+                        post.urgencyLevel
+                      )}`}
+                    >
+                      {post.urgencyLevel || "Standard"}
+                    </span>
+                  </div>
+
+                  {/* Patient & Location */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#0D0D0D]">
+                      {post.patientName}
+                    </h3>
+                    <p className="flex items-center gap-1.5 text-xs text-[#5C6B70] mt-1">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <span>Posted {safeTimeAgo(post.postedAt)}</span>
+                    </p>
+                  </div>
+
+                  {/* Details */}
+                  <div className="rounded-2xl bg-[#FAFAFA] border border-[#E6ECEE] p-3.5 space-y-2 text-xs text-[#4A5A60]">
+                    <p className="flex items-start gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#243B42] shrink-0 mt-0.5" />
+                      <span>
+                        {post.hospital ? `${post.hospital}, ` : ""}
+                        {post.location}
+                      </span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <User className="w-3.5 h-3.5 text-[#243B42] shrink-0" />
+                      <span>Contact: {post.contactName}</span>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <Phone className="w-3.5 h-3.5 text-[#243B42] shrink-0" />
+                      <span>{post.contactPhone}</span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Footer CTA */}
+                <div className="pt-5 mt-5 border-t border-[#F0F4F5]">
+                  {post.isDonate ? (
+                    <div className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 py-2.5 text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Donor Responded
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedPost(post);
+                        setOpen(true);
+                      }}
+                      className="group flex w-full items-center justify-between rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white pl-5 pr-1.5 py-1.5 text-xs font-semibold transition-colors"
+                    >
+                      <span>Donate Blood</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#243B42]">
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-[24px] bg-[#FAFAFA] border border-[#E6ECEE] py-14 px-6 text-center space-y-3">
+            <p className="text-base font-semibold text-[#0D0D0D]">
+              No blood donation requests match your filters
+            </p>
+            <p className="text-sm text-[#5C6B70]">
+              Try adjusting your blood group, urgency level, or search term.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <BloodDonateForm
+        open={open}
+        setOpen={setOpen}
+        post={selectedPost}
+        refetch={refetch}
+      />
+    </div>
+  );
+};
+
+export default BloodPostsPage;

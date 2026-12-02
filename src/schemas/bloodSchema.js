@@ -1,63 +1,65 @@
 import mongoose from "mongoose";
 
-const bloodSchema = new mongoose.Schema({
-  patientName: {
-    type: String,
-    requied: [true, "Patient name is required"],
+const bloodSchema = new mongoose.Schema(
+  {
+    patientName: {
+      type: String,
+      required: [true, "Patient name is required"],
+    },
+    bloodType: {
+      type: String,
+      required: [true, "Blood type is required"],
+    },
+    unitsNeeded: {
+      type: Number,
+      required: [true, "Units needed is required"],
+      default: 1,
+    },
+    urgencyLevel: {
+      type: String,
+      required: [true, "Urgency level is required"],
+    },
+    hospital: {
+      type: String,
+      required: [true, "Hospital name is required"],
+    },
+    location: {
+      type: String,
+      required: [true, "Location is required"],
+    },
+    contactName: {
+      type: String,
+      required: [true, "Contact name is required"],
+    },
+    contactPhone: {
+      type: String,
+      required: [true, "Contact phone is required"],
+    },
+    contactEmail: {
+      type: String,
+      required: [true, "Contact email is required"],
+    },
+    additionalInfo: {
+      type: String,
+      default: "",
+    },
+    consent: {
+      type: Boolean,
+      required: [true, "Consent is required"],
+      default: false,
+    },
+    postedAt: {
+      type: Number,
+      required: [true, "PostedAt info is required"],
+      default: () => Date.now(),
+    },
+    isDonate: {
+      type: Boolean,
+      default: false,
+    },
   },
-  bloodType: {
-    type: String,
-    requied: [true, "Blood type is required"],
-  },
-  unitsNeeded: {
-    type: Number,
-    requied: [true, "Units needed is required"],
-    default: 1,
-  },
-  urgencyLevel: {
-    type: String,
-    requied: [true, "Urgency level is required"],
-  },
-  hospital: {
-    type: String,
-    requied: [true, "Hospital name is required"],
-  },
-  location: {
-    type: String,
-    requied: [true, "Location is required"],
-  },
-  contactName: {
-    type: String,
-    requied: [true, "Contact name is required"],
-  },
-  contactPhone: {
-    type: String,
-    requied: [true, "Contact phone is required"],
-  },
-  contactEmail: {
-    type: String,
-    requied: [true, "Contact email is required"],
-  },
-  additionalInfo: {
-    type: String,
-    requied: [true, "Additional info is required"],
-    default: "N/A",
-  },
-  consent: {
-    type: Boolean,
-    requied: [true, "Consent is required"],
-    default: false,
-  },
-  postedAt: {
-    type: Number,
-    requied: [true, "PostedAt info is required"],
-  },
-  isDonate: {
-    type: Boolean,
-    requied: [true, "isDonate info is required"],
-    default: false,
-  },
-});
+  { timestamps: true }
+);
 
 const Blood = mongoose.models.Blood || mongoose.model("Blood", bloodSchema);
 export default Blood;

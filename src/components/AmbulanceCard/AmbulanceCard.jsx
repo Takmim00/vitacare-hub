@@ -1,18 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useSession } from "next-auth/react";
-import axios from "axios";
-import toast from "react-hot-toast";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -24,14 +12,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import axios from "axios";
 import {
   CalendarCheck,
   Clock,
   MapPin,
   Phone,
   ShieldCheck,
-  Star,
 } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 function formatPhone(raw) {
   if (!raw) return "N/A";
@@ -62,7 +53,11 @@ function AmbulanceCard({ ambulance }) {
 
   const handleBook = async (e) => {
     e.preventDefault();
-    if (!formData.patientName.trim() || !formData.phone.trim() || !formData.pickupAddress.trim()) {
+    if (
+      !formData.patientName.trim() ||
+      !formData.phone.trim() ||
+      !formData.pickupAddress.trim()
+    ) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -92,97 +87,92 @@ function AmbulanceCard({ ambulance }) {
 
   return (
     <>
-      <Card className="group overflow-hidden bg-white border border-slate-200 shadow-none hover:shadow-md transition-all duration-200 w-full rounded-xl flex flex-col">
-        <div className="relative h-52 w-full overflow-hidden bg-slate-100">
+      <div className="group rounded-[24px] overflow-hidden bg-white border border-[#E6ECEE] hover:border-[#243B42]/35 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(36,59,66,0.09)] flex flex-col">
+        {/* Image Header */}
+        <div className="relative h-52 w-full overflow-hidden bg-[#EAF3F6]">
           <img
             src={
               ambulance?.ambulanceImage ||
               "https://images.unsplash.com/photo-1587745416684-47953f16f02f?w=800&auto=format&fit=crop&q=80"
             }
             alt={ambulance?.ambulanceName || "Ambulance"}
-            className="h-full w-full object-cover group-hover:scale-103 transition-transform duration-300"
+            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
-          <Badge className="absolute top-3 right-3 bg-white/95 text-teal-800 border border-slate-200/80 shadow-xs font-medium">
-            <Clock className="w-3 h-3 mr-1 text-teal-700" />
-            24/7 Ready
-          </Badge>
-
-          <Badge className="absolute top-3 left-3 bg-slate-900/85 text-white border-0 font-medium">
-            <ShieldCheck className="w-3 h-3 mr-1 text-teal-400" />
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#243B42]/90 backdrop-blur-sm text-white px-3 py-1 text-[11px] font-medium">
+            <ShieldCheck className="w-3 h-3 text-[#C5DEE6]" />
             {ambulance?.type || "Life Support"}
-          </Badge>
+          </span>
 
-          <div className="absolute bottom-3 left-3 bg-white/95 rounded-full px-2.5 py-1 flex items-center gap-1.5 shadow-xs">
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 text-[#243B42] px-3 py-1 text-[11px] font-semibold">
+            <Clock className="w-3 h-3" />
+            24/7 Ready
+          </span>
+
+          <div className="absolute bottom-3 left-3 bg-white/95 rounded-full px-3 py-1 flex items-center gap-1.5 shadow-xs">
             <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-            <span className="text-xs font-medium text-slate-700">
+            <span className="text-[11px] font-medium text-[#0D0D0D]">
               ETA {ambulance?.responseTime || "5-10 min"}
             </span>
           </div>
         </div>
 
-        <CardHeader className="pb-2.5 pt-4 px-5">
-          <CardTitle className="text-base font-bold text-slate-900 line-clamp-1">
-            {ambulance?.ambulanceName}
-          </CardTitle>
-          <div className="flex items-center gap-1.5 mt-1">
-            <div className="flex text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-3.5 h-3.5 fill-current" />
-              ))}
+        {/* Body */}
+        <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold text-[#0D0D0D] line-clamp-1">
+              {ambulance?.ambulanceName}
+            </h3>
+
+            <div className="flex items-baseline justify-between rounded-2xl bg-[#FAFAFA] border border-[#E6ECEE] px-4 py-2.5">
+              <span className="text-lg font-semibold text-[#243B42]">
+                {priceDisplay}
+              </span>
+              <span className="text-xs text-[#5C6B70]">per trip</span>
             </div>
-            <span className="text-xs text-slate-500">4.9 · Verified</span>
-          </div>
-        </CardHeader>
 
-        <CardContent className="space-y-3 pb-4 px-5 flex-1">
-          <div className="flex items-baseline justify-between rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
-            <span className="text-lg font-bold text-slate-900">{priceDisplay}</span>
-            <span className="text-xs text-slate-500">per trip</span>
-          </div>
-
-          <div className="flex items-center gap-2.5 text-slate-600 text-sm">
-            <MapPin className="w-4 h-4 text-teal-700 shrink-0" />
-            <span className="truncate">{ambulance?.location}</span>
+            <div className="space-y-1.5 text-sm text-[#4A5A60]">
+              <div className="flex items-center gap-2.5">
+                <MapPin className="w-4 h-4 text-[#243B42] shrink-0" />
+                <span className="truncate">{ambulance?.location}</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#243B42] shrink-0" />
+                <span>{phoneDisplay}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-slate-600 text-sm">
-            <Phone className="w-4 h-4 text-teal-700 shrink-0" />
-            <span>{phoneDisplay}</span>
-          </div>
-        </CardContent>
-
-        <CardFooter className="pt-0 pb-5 px-5">
-          <div className="w-full grid grid-cols-2 gap-2.5">
-            <Button
+          <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-[#F0F4F5]">
+            <button
+              type="button"
               onClick={() => setOpen(true)}
-              className="w-full bg-teal-700 hover:bg-teal-800 text-white font-medium h-10 rounded-lg cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 h-10 rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white text-xs font-medium transition-colors"
             >
-              <CalendarCheck className="w-4 h-4 mr-1.5" />
+              <CalendarCheck className="w-3.5 h-3.5" />
               Book Now
-            </Button>
-            <a href={`tel:${phoneDisplay.replace(/\s+/g, "")}`} className="w-full">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-slate-200 text-slate-700 hover:bg-slate-50 h-10 rounded-lg font-medium cursor-pointer"
-              >
-                <Phone className="w-4 h-4 mr-1.5" />
-                Call
-              </Button>
+            </button>
+            <a
+              href={`tel:${phoneDisplay.replace(/\s+/g, "")}`}
+              className="inline-flex items-center justify-center gap-1.5 h-10 rounded-full border border-[#E6ECEE] hover:border-[#243B42] bg-[#FAFAFA] text-[#0D0D0D] text-xs font-medium transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              Call Now
             </a>
           </div>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
 
+      {/* Booking Modal */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-slate-900">
+            <DialogTitle className="text-xl font-semibold text-[#0D0D0D]">
               Book {ambulance?.ambulanceName}
             </DialogTitle>
-            <DialogDescription className="text-slate-600">
-              {ambulance?.location} · {priceDisplay} — Enter pickup details for immediate dispatch.
+            <DialogDescription className="text-[#5C6B70]">
+              {ambulance?.location} · {priceDisplay} — Enter pickup details for
+              immediate dispatch.
             </DialogDescription>
           </DialogHeader>
 
@@ -244,13 +234,14 @@ function AmbulanceCard({ ambulance }) {
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
+                className="rounded-full"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gradient-to-r from-[#00BDE0] to-teal-600 hover:from-sky-600 hover:to-teal-700 text-white font-semibold"
+                className="rounded-full bg-[#243B42] hover:bg-[#1B2D33] text-white"
               >
                 {isSubmitting ? "Booking..." : "Confirm Booking"}
               </Button>

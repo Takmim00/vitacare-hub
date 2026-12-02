@@ -1,289 +1,260 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent } from "@/components/ui/card"
-import { Clock, Mail, MapPin, Phone, Send, MessageCircle, HeartHandshake, Shield, CheckCircle } from "lucide-react"
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  ArrowUpRight,
+  Clock,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
-const Contact = () => {
+export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     subject: "",
     message: "",
-  })
+  });
+  const [submitted, setSubmitted] = useState(false);
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitMessage, setSubmitMessage] = useState("")
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    toast.success("Message received! Our care team will reach out shortly.");
+    setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+  };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    setSubmitMessage("Thank you for your message. We'll get back to you soon!")
-    setFormData({ name: "", email: "", subject: "", message: "" })
-    setIsSubmitting(false)
-  }
-
-  const contactInfo = [
-    {
-      icon: MapPin,
-      title: "Our Location",
-      details: ["123 Healthcare Avenue", "Medical District, City 12345"],
-      color: "from-blue-500 to-cyan-500",
-    },
+  const contactItems = [
     {
       icon: Phone,
-      title: "Phone Numbers",
-      details: ["General: (123) 456-7890", "Emergency: (123) 456-7999"],
-      color: "from-green-500 to-emerald-500",
+      title: "24/7 Helpline",
+      value: "+880 1877-726620",
+      sub: "Emergency dispatch: 999",
     },
     {
       icon: Mail,
-      title: "Email Addresses",
-      details: ["info@healthcareservices.com", "support@healthcareservices.com"],
-      color: "from-purple-500 to-pink-500",
+      title: "Email Support",
+      value: "contact@vitacarehub.com",
+      sub: "Replies within 2 business hours",
+    },
+    {
+      icon: MapPin,
+      title: "Head Office",
+      value: "Dhaka, Bangladesh",
+      sub: "Partner hospitals nationwide",
     },
     {
       icon: Clock,
-      title: "Hours of Operation",
-      details: [
-        "Monday - Friday: 8:00 AM - 8:00 PM",
-        "Saturday: 9:00 AM - 5:00 PM",
-        "Sunday: 10:00 AM - 2:00 PM",
-        "Emergency Services: 24/7",
-      ],
-      color: "from-orange-500 to-red-500",
+      title: "Support Hours",
+      value: "Open 24/7",
+      sub: "Online booking & ambulance desk",
     },
-  ]
+  ];
 
   return (
-    <div className="relative overflow-hidden min-h-screen">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-green-50"></div>
-      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-blue-200/20 to-transparent rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-green-200/20 to-transparent rounded-full blur-3xl"></div>
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-br from-purple-200/10 to-transparent rounded-full blur-3xl"></div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        {/* Header Section */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-            <MessageCircle className="w-4 h-4" />
-            Get In Touch
-          </div>
-          <h1 className="text-6xl md:text-7xl font-bold mb-6">
-            Contact{" "}
-            <span className="bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">Us</span>
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <section
+        className="w-full border-b border-[#E6ECEE]"
+        style={{
+          background:
+            "linear-gradient(180deg, #FFFFFF 0%, #EEF6F9 58%, #CFE4EC 100%)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+          <span className="inline-block text-xs font-medium text-[#5C6B70] mb-2">
+            (Get in Touch)
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#0D0D0D] leading-[1.08]">
+            We&apos;re here to{" "}
+            <span className="font-editorial text-[#243B42] text-[1.12em]">
+              help you
+            </span>
           </h1>
-          <p className="mx-auto max-w-3xl text-xl text-gray-600 leading-relaxed">
-            We're here to help. Reach out to us with any questions, concerns, or to schedule an appointment.
+          <p className="mt-3 text-sm sm:text-[15.5px] text-[#4A5A60] max-w-xl mx-auto">
+            Have a question about booking a specialist, partnering as a clinic,
+            or requesting urgent support? Reach out anytime.
           </p>
         </div>
+      </section>
 
-        <div className="grid gap-12 lg:grid-cols-2 items-start">
-          {/* Contact Form */}
-          <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-2xl hover:shadow-3xl transition-all duration-500">
-            <CardContent className="p-8">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-green-500 rounded-full flex items-center justify-center">
-                  <Send className="w-6 h-6 text-white" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
+        {/* Info Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {contactItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-[22px] bg-[#FAFAFA] border border-[#E6ECEE] p-6 space-y-3"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3F6] text-[#243B42]">
+                  <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-3xl font-bold text-gray-800">Send Us a Message</h2>
-                  <p className="text-gray-600">We'll respond within 24 hours</p>
+                  <p className="text-xs font-medium text-[#5C6B70]">
+                    {item.title}
+                  </p>
+                  <p className="text-base font-semibold text-[#0D0D0D] mt-0.5">
+                    {item.value}
+                  </p>
+                  <p className="text-xs text-[#5C6B70] mt-1">{item.sub}</p>
                 </div>
               </div>
+            );
+          })}
+        </div>
 
-              {submitMessage && (
-                <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700 rounded-xl flex items-center gap-3">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  {submitMessage}
-                </div>
-              )}
+        {/* Form + Emergency Box */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 rounded-[28px] bg-white border border-[#E6ECEE] p-6 sm:p-8 shadow-[0_8px_30px_rgba(36,59,66,0.04)]">
+            <h2 className="text-2xl font-semibold text-[#0D0D0D] mb-1">
+              Send Us a Message
+            </h2>
+            <p className="text-sm text-[#5C6B70] mb-6">
+              Fill out the form below and our patient coordination team will
+              respond promptly.
+            </p>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-gray-700 font-medium">
-                      Full Name
-                    </Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Your full name"
-                      className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-300"
-                      required
-                    />
-                  </div>
+            {submitted && (
+              <div className="mb-6 rounded-2xl bg-[#EEF6F9] border border-[#C5DEE6] p-4 text-sm text-[#243B42] font-medium">
+                Thank you for contacting VitaCare Hub! Your inquiry has been
+                logged.
+              </div>
+            )}
 
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-gray-700 font-medium">
-                      Email Address
-                    </Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="your.email@example.com"
-                      className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-300"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="subject" className="text-gray-700 font-medium">
-                    Subject
-                  </Label>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="contactName">Full Name *</Label>
                   <Input
-                    id="subject"
-                    name="subject"
+                    id="contactName"
+                    placeholder="Your full name"
+                    className="h-11 rounded-xl"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="contactEmail">Email Address *</Label>
+                  <Input
+                    id="contactEmail"
+                    type="email"
+                    placeholder="you@example.com"
+                    className="h-11 rounded-xl"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="contactPhone">Phone Number</Label>
+                  <Input
+                    id="contactPhone"
+                    placeholder="+880 1XXX-XXXXXX"
+                    className="h-11 rounded-xl"
+                    value={formData.phone}
+                    onChange={(e) =>
+                      setFormData({ ...formData, phone: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="contactSubject">Subject *</Label>
+                  <Input
+                    id="contactSubject"
+                    placeholder="Appointment, Ambulance, Partnership..."
+                    className="h-11 rounded-xl"
                     value={formData.subject}
-                    onChange={handleChange}
-                    placeholder="What is this regarding?"
-                    className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-300"
+                    onChange={(e) =>
+                      setFormData({ ...formData, subject: e.target.value })
+                    }
                     required
                   />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message" className="text-gray-700 font-medium">
-                    Message
-                  </Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="How can we help you today?"
-                    rows={5}
-                    className="border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 transition-all duration-300 resize-none"
-                    required
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full h-12 bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Sending...
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <Send className="w-4 h-4" />
-                      Send Message
-                    </div>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Contact Information */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
-                <HeartHandshake className="w-6 h-6 text-white" />
               </div>
-              <div>
-                <h2 className="text-3xl font-bold text-gray-800">Contact Information</h2>
-                <p className="text-gray-600">Multiple ways to reach us</p>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="contactMessage">Message *</Label>
+                <Textarea
+                  id="contactMessage"
+                  placeholder="How can we assist you?"
+                  rows={5}
+                  className="rounded-xl"
+                  value={formData.message}
+                  onChange={(e) =>
+                    setFormData({ ...formData, message: e.target.value })
+                  }
+                  required
+                />
               </div>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 px-7 h-12 rounded-full text-white text-sm font-medium shadow-[0_8px_20px_rgba(36,59,66,0.2)]"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+                }}
+              >
+                <Send className="w-4 h-4" />
+                Send Message
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-5 space-y-5">
+            <div className="rounded-[28px] bg-[#243B42] text-white p-7 sm:p-8 space-y-4">
+              <span className="text-xs text-[#C5DEE6]">(Urgent Care)</span>
+              <h3 className="text-2xl font-semibold leading-snug">
+                Need an ambulance or blood donor right now?
+              </h3>
+              <p className="text-sm text-white/75 leading-relaxed">
+                For medical emergencies, please dial 999 immediately or book a
+                verified ICU/AC ambulance directly from our fleet page.
+              </p>
+              <a
+                href="tel:999"
+                className="inline-flex items-center gap-2.5 pl-1.5 pr-5 py-1.5 rounded-full bg-white text-[#243B42] hover:bg-[#C5DEE6] text-sm font-medium transition-colors"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#243B42] text-white">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+                <span>Call 999 Emergency</span>
+              </a>
             </div>
 
-            <div className="grid gap-6">
-              {contactInfo.map((info, index) => {
-                const IconComponent = info.icon
-                return (
-                  <Card
-                    key={index}
-                    className="group bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex gap-4">
-                        <div
-                          className={`flex-shrink-0 w-14 h-14 bg-gradient-to-br ${info.color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                        >
-                          <IconComponent className="w-7 h-7 text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-800 mb-2">{info.title}</h3>
-                          <div className="space-y-1">
-                            {info.details.map((detail, detailIndex) => (
-                              <p
-                                key={detailIndex}
-                                className={`text-gray-600 ${
-                                  detail.includes("Emergency") ? "font-semibold text-red-600" : ""
-                                }`}
-                              >
-                                {detail}
-                              </p>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )
-              })}
+            <div className="rounded-[24px] bg-[#FAFAFA] border border-[#E6ECEE] p-6 space-y-2">
+              <h4 className="text-base font-semibold text-[#0D0D0D]">
+                For Clinics & Specialists
+              </h4>
+              <p className="text-sm text-[#5C6B70] leading-relaxed">
+                Want to join VitaCare Hub as a verified specialist or register
+                your ambulance fleet? Email us at{" "}
+                <strong className="text-[#243B42]">
+                  contact@vitacarehub.com
+                </strong>
+                .
+              </p>
             </div>
-
-            {/* Emergency Notice */}
-            <Card className="bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 shadow-lg">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center">
-                    <Shield className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-red-800 mb-1">Emergency Services</h3>
-                    <p className="text-red-700">
-                      For medical emergencies, call <span className="font-bold">(123) 456-7999</span> or visit our
-                      emergency department immediately.
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Map Placeholder */}
-            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg overflow-hidden">
-              <CardContent className="p-0">
-                <div className="h-64 bg-gradient-to-br from-blue-100 to-green-100 flex items-center justify-center relative">
-                  <div className="text-center">
-                    <MapPin className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">Interactive Map</h3>
-                    <p className="text-gray-600">Find us easily with our location map</p>
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-green-500/10"></div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
-
-export default Contact

@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { CalendarIcon, Clock } from "lucide-react";
+import { ArrowUpRight, CalendarIcon, Clock, Lock } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -54,15 +55,15 @@ const formSchema = z.object({
   date: z.date({
     required_error: "Please select a date for your appointment.",
   }),
-  time: z.string({
-    required_error: "Please select a time for your appointment.",
+  time: z.string().min(1, {
+    message: "Please select a time slot.",
   }),
-  department: z.string({
-    required_error: "Please select a department.",
+  department: z.string().min(1, {
+    message: "Please select a department.",
   }),
   doctor: z.string().optional(),
   reason: z.string().min(10, {
-    message: "Reason must be at least 10 characters.",
+    message: "Please provide at least 10 characters about your visit.",
   }),
   isNewPatient: z.boolean().default(false),
 });
@@ -84,60 +85,85 @@ const timeSlots = [
   "4:30 PM",
 ];
 
-const departments = [
-  { value: "general", label: "General Medicine" },
-  { value: "cardiology", label: "Cardiology" },
-  { value: "dermatology", label: "Dermatology" },
-  { value: "neurology", label: "Neurology" },
-  { value: "orthopedics", label: "Orthopedics" },
-  { value: "pediatrics", label: "Pediatrics" },
-  { value: "psychiatry", label: "Psychiatry" },
+const baseDepartments = [
+  "General Medicine",
+  "Cardiology",
+  "Dermatology",
+  "Neurology",
+  "Orthopedics",
+  "Pediatrics",
+  "Psychiatry",
+  "Gynecology",
 ];
 
-export default function AppointmentForm({ id }) {
-  console.log(id);
-
-  const [selectedDepartment, setSelectedDepartment] = useState(null);
+export default function AppointmentForm({ id, doctor }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { data: session } = useSession();
-  console.log("appointment:", session);
+  const { data: session, status } = useSession();
+
+  const departmentOptions = doctor?.category && !baseDepartments.includes(doctor.category)
+    ? [doctor.category, ...baseDepartments]
+    : baseDepartments;
+
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "",
+      email: session?.user?.email || "",
       phone: "",
       time: "",
-      department: "",
-      doctor: "",
+      department: doctor?.category || "",
+      doctor: doctor?.name || "",
       reason: "",
       isNewPatient: false,
     },
   });
+
+  useEffect(() => {
+    if (session?.user?.email && !form.getValues("email")) {
+      form.setValue("email", session.user.email);
+    }
+    if (session?.user?.name && !form.getValues("firstName")) {
+      const parts = session.user.name.trim().split(" ");
+      form.setValue("firstName", parts[0] || "");
+      if (parts.length > 1) {
+        form.setValue("lastName", parts.slice(1).join(" "));
+      }
+    }
+  }, [session, form]);
 
   async function onSubmit(values) {
     setIsSubmitting(true);
     try {
       const payload = {
         patientName: `${values.firstName} ${values.lastName}`.trim(),
-        email: values.email || session?.user?.email || "",
+        email: (session?.user?.email || values.email || "").trim().toLowerCase(),
         phone: values.phone,
         date: values.date ? format(values.date, "yyyy-MM-dd") : "",
         time: values.time,
         department: values.department,
-        doctorId: id || "",
-        doctorName: values.doctor || "",
+        doctorId: id || doctor?.id || "",
+        doctorName: values.doctor || doctor?.name || "",
         reason: values.reason,
         isNewPatient: values.isNewPatient,
       };
       await axios.post("/api/appointments", payload);
       toast.success("Appointment booked successfully!");
-      form.reset();
-      setSelectedDepartment(null);
+      form.reset({
+        firstName: "",
+        lastName: "",
+        email: session?.user?.email || "",
+        phone: "",
+        time: "",
+        department: doctor?.category || "",
+        doctor: doctor?.name || "",
+        reason: "",
+        isNewPatient: false,
+      });
     } catch (error) {
       toast.error(
-        error?.response?.data?.message || "Failed to book appointment. Please try again."
+        error?.response?.data?.message ||
+          "Failed to book appointment. Please try again."
       );
     } finally {
       setIsSubmitting(false);
@@ -146,8 +172,29 @@ export default function AppointmentForm({ id }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        {status === "unauthenticated" && (
+          <div className="rounded-2xl bg-[#EEF6F9] border border-[#C5DEE6] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#243B42] text-white">
+                <Lock className="w-4 h-4" />
+              </div>
+              <p className="text-xs sm:text-sm text-[#243B42] font-medium">
+                Please log in to confirm and track your appointment in your
+                dashboard.
+              </p>
+            </div>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#243B42] text-white text-xs font-medium shrink-0 self-start sm:self-auto"
+            >
+              Log in
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField
             control={form.control}
             name="firstName"
@@ -155,7 +202,11 @@ export default function AppointmentForm({ id }) {
               <FormItem>
                 <FormLabel>First Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter your first name" {...field} />
+                  <Input
+                    placeholder="Enter your first name"
+                    className="h-11 rounded-xl"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -169,7 +220,11 @@ export default function AppointmentForm({ id }) {
               <FormItem>
                 <FormLabel>Last Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter your last name" {...field} />
+                  <Input
+                    placeholder="Enter your last name"
+                    className="h-11 rounded-xl"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -177,7 +232,7 @@ export default function AppointmentForm({ id }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField
             control={form.control}
             name="email"
@@ -185,7 +240,12 @@ export default function AppointmentForm({ id }) {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter email" {...field} />
+                  <Input
+                    type="email"
+                    placeholder="you@example.com"
+                    className="h-11 rounded-xl"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -199,7 +259,11 @@ export default function AppointmentForm({ id }) {
               <FormItem>
                 <FormLabel>Phone Number</FormLabel>
                 <FormControl>
-                  <Input placeholder="(+088)" {...field} />
+                  <Input
+                    placeholder="+880 1XXX-XXXXXX"
+                    className="h-11 rounded-xl"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -207,7 +271,7 @@ export default function AppointmentForm({ id }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField
             control={form.control}
             name="date"
@@ -218,9 +282,9 @@ export default function AppointmentForm({ id }) {
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
-                        variant={"outline"}
+                        variant="outline"
                         className={cn(
-                          "pl-3 text-left font-normal",
+                          "h-11 rounded-xl pl-3 text-left font-normal",
                           !field.value && "text-muted-foreground"
                         )}
                       >
@@ -229,7 +293,7 @@ export default function AppointmentForm({ id }) {
                         ) : (
                           <span>Pick a date</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-60" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -246,7 +310,6 @@ export default function AppointmentForm({ id }) {
                     />
                   </PopoverContent>
                 </Popover>
-                <FormDescription>Select your preferred consultation date.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -258,12 +321,9 @@ export default function AppointmentForm({ id }) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Appointment Time</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11 rounded-xl">
                       <SelectValue placeholder="Select a time slot" />
                     </SelectTrigger>
                   </FormControl>
@@ -271,7 +331,7 @@ export default function AppointmentForm({ id }) {
                     {timeSlots.map((time) => (
                       <SelectItem key={time} value={time}>
                         <div className="flex items-center">
-                          <Clock className="mr-2 h-4 w-4" />
+                          <Clock className="mr-2 h-4 w-4 text-[#243B42]" />
                           <span>{time}</span>
                         </div>
                       </SelectItem>
@@ -284,33 +344,23 @@ export default function AppointmentForm({ id }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField
             control={form.control}
             name="department"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Department</FormLabel>
-                <Select
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    setSelectedDepartment(value);
-                    form.setValue("doctor", "");
-                  }}
-                  defaultValue={field.value}
-                >
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11 rounded-xl">
                       <SelectValue placeholder="Select a department" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {departments.map((department) => (
-                      <SelectItem
-                        key={department.value}
-                        value={department.value}
-                      >
-                        {department.label}
+                    {departmentOptions.map((dept) => (
+                      <SelectItem key={dept} value={dept}>
+                        {dept}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -323,12 +373,15 @@ export default function AppointmentForm({ id }) {
           <FormField
             control={form.control}
             name="doctor"
-            disabled={!selectedDepartment}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Doctor Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter name" {...field} />
+                  <Input
+                    placeholder="Specialist name"
+                    className="h-11 rounded-xl"
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -344,8 +397,8 @@ export default function AppointmentForm({ id }) {
               <FormLabel>Reason for Visit</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Please describe your symptoms or reason for the appointment"
-                  className="min-h-[120px]"
+                  placeholder="Describe your symptoms or consultation needs..."
+                  className="min-h-[110px] rounded-xl"
                   {...field}
                 />
               </FormControl>
@@ -358,7 +411,7 @@ export default function AppointmentForm({ id }) {
           control={form.control}
           name="isNewPatient"
           render={({ field }) => (
-            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-2xl bg-[#FAFAFA] border border-[#E6ECEE] p-4">
               <FormControl>
                 <Checkbox
                   checked={field.value}
@@ -368,20 +421,24 @@ export default function AppointmentForm({ id }) {
               <div className="space-y-1 leading-none">
                 <FormLabel>I am a new patient</FormLabel>
                 <FormDescription>
-                  Check this box if this is your first visit to our clinic.
+                  Check this box if this is your first visit with this specialist.
                 </FormDescription>
               </div>
             </FormItem>
           )}
         />
 
-        <Button
+        <button
           type="submit"
-          className="w-full"
           disabled={isSubmitting || !session?.user}
+          className="w-full h-12 rounded-full text-white text-sm font-medium shadow-[0_8px_22px_rgba(36,59,66,0.2)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          style={{
+            background:
+              "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+          }}
         >
-          {isSubmitting ? "Scheduling..." : "Schedule Appointment"}
-        </Button>
+          {isSubmitting ? "Scheduling Appointment..." : "Confirm Appointment"}
+        </button>
       </form>
     </Form>
   );

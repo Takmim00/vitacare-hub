@@ -1,13 +1,5 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,156 +10,181 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
 function Adddoctor() {
-  const { register, handleSubmit, setValue, reset } = useForm();
+  const queryClient = useQueryClient();
+  const { register, handleSubmit, reset } = useForm();
+  const [category, setCategory] = useState("Cardiology");
+  const [gender, setGender] = useState("Male");
+
   const { mutateAsync, isPending } = useMutation({
     mutationFn: async (doctorInfo) => {
-      await axios.post(`/api/addDoctor`, doctorInfo);
+      await axios.post("/api/addDoctor", doctorInfo);
     },
     onSuccess: () => {
-      toast.success("Doctor added successfully!!");
+      toast.success("Doctor added successfully!");
+      queryClient.invalidateQueries({ queryKey: ["allDoctors"] });
+      reset();
+      setCategory("Cardiology");
+      setGender("Male");
     },
     onError: (error) => {
-      toast.error(error.response.data.msg);
+      toast.error(
+        error?.response?.data?.message ||
+          error?.response?.data?.msg ||
+          "Failed to add doctor."
+      );
     },
   });
 
   const onSubmit = async (data) => {
-    await mutateAsync(data);
-    reset();
+    try {
+      await mutateAsync({
+        ...data,
+        category,
+        gender,
+      });
+    } catch {
+      // handled by onError
+    }
   };
 
   return (
-    <Card className="w-full mx-auto">
-      <CardHeader>
-        <CardTitle className="text-2xl">Doctor Information</CardTitle>
-        <CardDescription>
-          Enter the doctor's details to add them to the system
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="space-y-4">
-          <div className="flex gap-4 flex-col md:flex-row">
-            <div className="space-y-2 w-full">
-              <Label htmlFor="name">Doctor Name</Label>
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div>
+        <span className="text-xs font-medium text-[#5C6B70]">
+          (Admin Management)
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#0D0D0D] tracking-[-0.02em] mt-0.5">
+          Add New{" "}
+          <span className="font-editorial text-[#243B42] text-[1.12em]">
+            Specialist
+          </span>
+        </h1>
+        <p className="text-sm text-[#5C6B70] mt-1">
+          Register a verified doctor profile to the VitaCare Hub directory.
+        </p>
+      </div>
+
+      <div className="rounded-[26px] bg-white border border-[#E6ECEE] p-6 sm:p-8 shadow-[0_8px_30px_rgba(36,59,66,0.04)]">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Doctor Name *</Label>
               <Input
                 id="name"
-                name="name"
+                className="h-11 rounded-xl"
                 placeholder="Dr. Jane Smith"
                 {...register("name")}
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="category">Doctor Category</Label>
-              <Select onValueChange={(value) => setValue("category", value)}>
-                <SelectTrigger id="category">
+            <div className="space-y-1.5">
+              <Label>Specialty *</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger className="h-11 rounded-xl">
                   <SelectValue placeholder="Select a specialty" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cardiology">Cardiology</SelectItem>
-                  <SelectItem value="dermatology">Dermatology</SelectItem>
-                  <SelectItem value="neurology">Neurology</SelectItem>
-                  <SelectItem value="orthopedics">Orthopedics</SelectItem>
-                  <SelectItem value="pediatrics">Pediatrics</SelectItem>
-                  <SelectItem value="psychiatry">Psychiatry</SelectItem>
-                  <SelectItem value="oncology">Oncology</SelectItem>
-                  <SelectItem value="general">General Practice</SelectItem>
+                  {[
+                    "Cardiology",
+                    "Dermatology",
+                    "Neurology",
+                    "Orthopedics",
+                    "Pediatrics",
+                    "Psychiatry",
+                    "Oncology",
+                    "General Medicine",
+                  ].map((spec) => (
+                    <SelectItem key={spec} value={spec}>
+                      {spec}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <div className="flex gap-4 flex-col md:flex-row">
-            <div className="space-y-2 w-full">
-              <Label htmlFor="degree">Doctor Degree</Label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="degree">Degree & Qualifications *</Label>
               <Input
                 id="degree"
-                name="degree"
-                placeholder="MD, PhD, MBBS"
+                className="h-11 rounded-xl"
+                placeholder="MBBS, FCPS, MD"
                 {...register("degree")}
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="gender">Gender</Label>
-              <Select onValueChange={(value) => setValue("gender", value)}>
-                <SelectTrigger>
+            <div className="space-y-1.5">
+              <Label>Gender *</Label>
+              <Select value={gender} onValueChange={setGender}>
+                <SelectTrigger className="h-11 rounded-xl">
                   <SelectValue placeholder="Select gender" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All genders</SelectItem>
                   <SelectItem value="Male">Male</SelectItem>
                   <SelectItem value="Female">Female</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="degree">Hospital Name</Label>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="hospital">Hospital Name *</Label>
             <Input
               id="hospital"
-              name="hospital"
+              className="h-11 rounded-xl"
               placeholder="Enter hospital name"
               {...register("hospital")}
               required
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="imageLink">Doctor Image Link</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="imageLink">Profile Photo URL *</Label>
             <Input
               id="imageLink"
-              name="imageLink"
               type="url"
-              placeholder="https://example.com/doctor-image.jpg"
+              className="h-11 rounded-xl"
+              placeholder="https://images.unsplash.com/..."
               {...register("imageLink")}
               required
             />
-            <p className="text-sm text-muted-foreground">
-              Enter a valid URL for the doctor's profile image
-            </p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="location">Doctor Location</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="location">Chamber / Hospital Location *</Label>
             <Textarea
               id="location"
-              name="location"
-              placeholder="123 Medical Center Dr, City, State, ZIP"
+              className="min-h-[90px] rounded-xl"
+              placeholder="Road, Area, Dhaka"
               {...register("location")}
               required
             />
           </div>
-        </CardContent>
-        <CardFooter>
-          {isPending ? (
-            <Button
-              variant="outline"
-              disabled
-              className="w-full cursor-not-allowed mt-5 bg-cyan-400"
-            >
-              Loading...
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              type="submit"
-              className="w-full cursor-pointer mt-5 bg-cyan-400"
-            >
-              Save Doctor Information
-            </Button>
-          )}
-        </CardFooter>
-      </form>
-    </Card>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full h-12 rounded-full text-white text-sm font-medium shadow-[0_8px_20px_rgba(36,59,66,0.2)] disabled:opacity-50 transition-all"
+            style={{
+              background:
+                "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+            }}
+          >
+            {isPending ? "Saving Doctor..." : "Save Doctor Information"}
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }
 

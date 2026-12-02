@@ -1,13 +1,5 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMutation } from "@tanstack/react-query";
@@ -16,103 +8,121 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
 function AddAmbulance() {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm();
-  const { mutateAsync } = useMutation({
+  const { register, handleSubmit, reset } = useForm();
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: async (ambulanceInfo) => {
-      await axios.post(`/api/addAmbulance`, ambulanceInfo);
+      await axios.post("/api/addAmbulance", ambulanceInfo);
     },
     onSuccess: () => {
-      toast.success("Ambulance added successfully!!");
+      toast.success("Ambulance added successfully!");
+      reset();
     },
     onError: () => {
-      toast.error("Something went wrong");
+      toast.error("Failed to add ambulance. Please try again.");
     },
   });
 
   const onSubmit = async (data) => {
     try {
       await mutateAsync(data);
-      reset();
-    } catch (err) {
-      console.log(err);
+    } catch {
+      // handled in onError
     }
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <CardHeader>
-        <CardTitle className="text-2xl">Add Ambulance</CardTitle>
-        <CardDescription>Enter Your Ambulance Details</CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="ambulanceName">Ambulance Name</Label>
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div>
+        <span className="text-xs font-medium text-[#5C6B70]">
+          (Fleet Management)
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#0D0D0D] tracking-[-0.02em] mt-0.5">
+          Add{" "}
+          <span className="font-editorial text-[#243B42] text-[1.12em]">
+            Ambulance
+          </span>{" "}
+          Unit
+        </h1>
+        <p className="text-sm text-[#5C6B70] mt-1">
+          Register an ICU, AC, or life-support ambulance to the 24/7 dispatch
+          fleet.
+        </p>
+      </div>
+
+      <div className="rounded-[26px] bg-white border border-[#E6ECEE] p-6 sm:p-8 shadow-[0_8px_30px_rgba(36,59,66,0.04)]">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="ambulanceName">Ambulance Name *</Label>
             <Input
-              id="name"
-              name="ambulanceName"
-              placeholder="Write Your Ambulance Name"
+              id="ambulanceName"
+              className="h-11 rounded-xl"
+              placeholder="e.g. Dhaka Rapid ICU Ambulance"
               {...register("ambulanceName")}
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="ambulanceImage">Ambulance Image</Label>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ambulanceImage">Ambulance Image URL *</Label>
             <Input
-              id="name"
-              name="ambulanceImage"
-              placeholder=" Ambulance Image"
+              id="ambulanceImage"
+              type="url"
+              className="h-11 rounded-xl"
+              placeholder="https://images.unsplash.com/..."
               {...register("ambulanceImage")}
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="rentPrice">Rent Price</Label>
-            <Input
-              id="name"
-              name="rentPrice"
-              placeholder="Enter Rent Price"
-              {...register("rentPrice")}
-              required
-            />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="rentPrice">Rent Price (BDT) *</Label>
+              <Input
+                id="rentPrice"
+                className="h-11 rounded-xl"
+                placeholder="e.g. 3500 BDT"
+                {...register("rentPrice")}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="phoneNumber">Dispatch Phone *</Label>
+              <Input
+                id="phoneNumber"
+                className="h-11 rounded-xl"
+                placeholder="+880 1XXX-XXXXXX"
+                {...register("phoneNumber")}
+                required
+              />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="location">Location </Label>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="location">Service Area / Location *</Label>
             <Input
-              id="name"
-              name="location"
-              placeholder="Enter Ambulance Location "
+              id="location"
+              className="h-11 rounded-xl"
+              placeholder="e.g. Dhanmondi, Dhaka"
               {...register("location")}
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="phoneNumber">Phone Number</Label>
-            <Input
-              id="degree"
-              name="phoneNumber"
-              placeholder="Enter Phone Number"
-              {...register("phoneNumber")}
-              required
-            />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button
-            variant="outline"
+
+          <button
             type="submit"
-            className="w-full cursor-pointer mt-5 bg-cyan-400"
+            disabled={isPending}
+            className="w-full h-12 rounded-full text-white text-sm font-medium shadow-[0_8px_20px_rgba(36,59,66,0.2)] disabled:opacity-50 transition-all"
+            style={{
+              background:
+                "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+            }}
           >
-            Add
-          </Button>
-        </CardFooter>
-      </form>
-    </Card>
+            {isPending ? "Adding Ambulance..." : "Add Ambulance Unit"}
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }
 

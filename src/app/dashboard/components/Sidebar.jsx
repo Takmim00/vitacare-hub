@@ -1,11 +1,12 @@
 "use client";
-import { Button } from "@/components/ui/button";
+
 import VitaCareLogo from "@/components/Logo/VitaCareLogo";
 import {
   Ambulance,
   Calendar,
   CheckCircle2,
   Droplet,
+  Home,
   LayoutDashboard,
   LogOut,
   Stethoscope,
@@ -13,147 +14,179 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function Sidebar({
   isMobile,
   sidebarOpen,
-  user,
+  setSidebarOpen,
   handleLogout,
   session,
 }) {
-  const [allUsers, setAllUsers] = useState([]);
-  const [role, setRole] = useState("");
+  const pathname = usePathname();
+  const [role, setRole] = useState(session?.user?.userType || "general");
 
   useEffect(() => {
-    const getAllUsers = async () => {
+    if (session?.user?.userType) {
+      setRole(session.user.userType);
+    }
+    const syncRole = async () => {
+      if (!session?.user?.email) return;
       try {
-        const res = await fetch(`/api/getAllUsers`);
+        const res = await fetch("/api/getAllUsers");
         const users = await res.json();
-        setAllUsers(users);
         const currentUser = (Array.isArray(users) ? users : []).find(
-          (u) => u.email === session?.user?.email
+          (u) => u.email === session.user.email
         );
-        setRole(currentUser?.userType || session?.user?.userType || "general");
-      } catch (error) {
-        console.error("Error fetching users:", error);
+        if (currentUser?.userType) {
+          setRole(currentUser.userType);
+        }
+      } catch {
+        // Keep session role fallback
       }
     };
-
-    getAllUsers();
+    syncRole();
   }, [session]);
-  console.log(role);
-  console.log(allUsers);
-  console.log("sidevar", session);
+
   const navItems = [
     {
-      icon: <LayoutDashboard className="h-5 w-5" />,
-      label: "Dashboard",
+      icon: LayoutDashboard,
+      label: "Overview",
       href: "/dashboard",
       role: ["admin", "general", "doctor"],
     },
     {
-      icon: <Calendar className="h-5 w-5" />,
+      icon: Calendar,
       label: "My Bookings",
       href: "/dashboard/user",
       role: ["general", "admin"],
     },
     {
-      icon: <Droplet className="h-5 w-5" />,
+      icon: Droplet,
       label: "Post Blood Request",
       href: "/dashboard/user/add-blood-post",
       role: ["general", "admin"],
     },
     {
-      icon: <Ambulance className="h-5 w-5" />,
+      icon: Ambulance,
       label: "Add Ambulance",
       href: "/dashboard/admin/addAmbulance",
       role: ["admin"],
     },
     {
-      icon: <Stethoscope className="h-5 w-5" />,
+      icon: Stethoscope,
       label: "Doctor Management",
       href: "/dashboard/admin/doctorManagement",
       role: ["admin"],
     },
     {
-      icon: <Users className="h-5 w-5" />,
+      icon: Users,
       label: "Manage Users",
       href: "/dashboard/admin/manageUser",
       role: ["admin"],
     },
     {
-      icon: <UserPlus className="h-5 w-5" />,
+      icon: UserPlus,
       label: "Add Doctor",
       href: "/dashboard/admin/adddoctor",
       role: ["admin"],
     },
     {
-      icon: <Calendar className="h-5 w-5" />,
+      icon: Calendar,
       label: "Pending Appointments",
       href: "/dashboard/doctor/appointment",
       role: ["doctor", "admin"],
     },
     {
-      icon: <CheckCircle2 className="h-5 w-5" />,
+      icon: CheckCircle2,
       label: "Completed Appointments",
       href: "/dashboard/doctor/completeAppointment",
       role: ["doctor", "admin"],
     },
   ];
 
+  const displayName =
+    session?.user?.name || session?.user?.displayName || "VitaCare Member";
+  const roleLabel =
+    role === "admin" ? "Admin" : role === "doctor" ? "Doctor" : "Patient";
+
   return (
-    <div
-      className={`fixed inset-y-0 left-0 z-40 w-64 transform bg-white border-r border-slate-200/80 shadow-sm transition-transform duration-200 ease-in-out md:relative md:translate-x-0 ${
+    <aside
+      className={`fixed inset-y-0 left-0 z-40 w-64 h-screen bg-[#243B42] text-white transform transition-transform duration-200 ease-in-out md:sticky md:top-0 md:translate-x-0 shrink-0 ${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       <div className="flex h-full flex-col">
-        {/* Sidebar header */}
-        <div className="flex h-16 items-center justify-center border-b border-slate-200/80 px-4">
-          <Link href="/">
-            <VitaCareLogo variant="light" />
+        {/* Header */}
+        <div className="flex h-16 items-center px-5 border-b border-white/10">
+          <Link href="/" onClick={() => isMobile && setSidebarOpen(false)}>
+            <VitaCareLogo variant="dark" />
           </Link>
         </div>
 
-        {/* Sidebar content */}
-        <div className="flex-1 overflow-auto py-4">
-          <nav className="space-y-1 px-2">
-            {navItems
-              .filter((item) => item?.role?.includes(role))
-              .map((item, index) => (
+        {/* Navigation */}
+        <div className="flex-1 overflow-y-auto py-5 px-3 space-y-1">
+          {navItems
+            .filter((item) => item.role.includes(role))
+            .map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
                 <Link
-                  key={index}
+                  key={item.href}
                   href={item.href}
-                  className="flex items-center rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-primary"
+                  onClick={() => isMobile && setSidebarOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "bg-[#C5DEE6] text-[#243B42] font-semibold"
+                      : "text-white/75 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
-                  {item.icon}
-                  <span className="ml-3">{item.label}</span>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
                 </Link>
-              ))}
-          </nav>
+              );
+            })}
+
+          <div className="pt-4 mt-4 border-t border-white/10">
+            <Link
+              href="/"
+              onClick={() => isMobile && setSidebarOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <Home className="h-4 w-4 shrink-0" />
+              <span>Back to Website</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Sidebar footer */}
-        <div className="border-t p-4">
-          <div className="mb-2">
-            <p className="text-sm font-medium">
-              {session?.user?.displayName || "User"}
-            </p>
-            <p className="text-xs text-gray-500">
-              {session?.user?.email || "user@example.com"}
-            </p>
+        {/* Footer */}
+        <div className="border-t border-white/10 p-4 space-y-3 bg-[#1D3137]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-white truncate">
+                {displayName}
+              </p>
+              <p className="text-xs text-white/60 truncate">
+                {session?.user?.email || ""}
+              </p>
+            </div>
+            <span className="rounded-full bg-[#C5DEE6]/20 text-[#C5DEE6] px-2.5 py-0.5 text-[10px] font-semibold shrink-0">
+              {roleLabel}
+            </span>
           </div>
-          <Button
-            variant="outline"
-            className="w-full justify-start text-red-500 hover:bg-red-50 hover:text-red-600"
+
+          <button
+            type="button"
             onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 hover:bg-red-500/20 hover:border-red-400/40 text-white/90 py-2 text-xs font-medium transition-colors"
           >
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out
+          </button>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

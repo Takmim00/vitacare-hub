@@ -1,126 +1,59 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { ArrowUpRight, Star, StarHalf } from "lucide-react";
-import Link from "next/link";
-import { FaStar, FaStarHalf } from "react-icons/fa";
-import { IoLocationOutline } from "react-icons/io5";
+"use client";
 
-import { Calendar, Clock, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import Link from "next/link";
 
 const TopRatedDoctorsCard = ({ doctor }) => {
-  const {
-    id,
-    name,
-    rating,
-    location,
-    image,
-    specialists,
-    designation,
-    availability = "Available Today",
-    experience = "10+ Years",
-  } = doctor;
+  const { id, image, name, designation, location, specialists, hospital } =
+    doctor;
 
-  // Generate stars based on rating
-  const renderStars = (rating) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <Star
-          key={`star-${i}`}
-          className="h-4 w-4 fill-amber-500 text-amber-500"
-        />
-      );
-    }
-
-    if (hasHalfStar) {
-      stars.push(
-        <StarHalf
-          key="half-star"
-          className="h-4 w-4 fill-amber-500 text-amber-500"
-        />
-      );
-    }
-
-    return stars;
-  };
   return (
-    <>
-      
-      <Card className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-all duration-300 group">
-        <div className="relative">
-          {/* Image with gradient overlay */}
-          <div className="relative h-64 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10" />
-            <img
-              src={image || "/placeholder.svg"}
-              alt={name}
-              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
-            />
-
-            {/* Specialist badge */}
-            <Badge className="absolute top-4 right-4 bg-cyan-500 hover:bg-cyan-600 text-white z-20 px-3 py-1.5">
+    <div className="group h-full rounded-[24px] bg-white p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-[0_12px_30px_rgba(0,0,0,0.14)]">
+      <div>
+        {/* Portrait */}
+        <div className="relative rounded-[18px] overflow-hidden bg-[#EAF3F6] aspect-[4/3.6] mb-4">
+          <img
+            src={image || "/placeholder.svg"}
+            alt={name || "Specialist doctor"}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+          {specialists && (
+            <span className="absolute top-3 left-3 rounded-full bg-white/92 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#243B42]">
               {specialists}
-            </Badge>
-
-            {/* Rating */}
-            <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-              <div className="flex text-amber-500">{renderStars(rating)}</div>
-              <span className="font-medium text-sm">{rating}</span>
-            </div>
-          </div>
+            </span>
+          )}
         </div>
 
-        <CardContent className="p-5 bg-gradient-to-br from-white to-cyan-50/30">
-          {/* Doctor info */}
-          <div className="space-y-4">
-            <div>
-              <Link href={`/alldoctor/${id}`} className="group/link cursor-pointer">
-                <h2 className="text-xl font-bold tracking-tight group-hover/link:text-teal-700 transition-colors flex items-center">
-                  {name}
-                  <ArrowUpRight className="h-4 w-4 ml-1 opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                </h2>
-              </Link>
-              <p className="text-gray-500 text-sm">{designation}</p>
-            </div>
+        {/* Info */}
+        <div className="px-1 space-y-1.5">
+          <h3 className="text-lg font-semibold text-[#0D0D0D] line-clamp-1">
+            {name}
+          </h3>
+          <p className="text-xs font-medium text-[#243B42] line-clamp-1">
+            {designation || "Board-Certified Specialist"}
+          </p>
+          {(hospital || location) && (
+            <p className="flex items-center gap-1.5 text-xs text-[#5C6B70] pt-1 line-clamp-1">
+              <MapPin className="w-3.5 h-3.5 shrink-0 text-[#5C6B70]" />
+              <span className="truncate">{hospital || location}</span>
+            </p>
+          )}
+        </div>
+      </div>
 
-            {/* Info grid */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center gap-2 text-sm">
-                <div className="bg-cyan-100 p-1.5 rounded-full">
-                  <MapPin className="h-3.5 w-3.5 text-cyan-600" />
-                </div>
-                <span className="text-gray-600 truncate">{location}</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm">
-                <div className="bg-amber-100 p-1.5 rounded-full">
-                  <Calendar className="h-3.5 w-3.5 text-amber-600" />
-                </div>
-                <span className="text-gray-600">{availability}</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm">
-                <div className="bg-emerald-100 p-1.5 rounded-full">
-                  <Clock className="h-3.5 w-3.5 text-emerald-600" />
-                </div>
-                <span className="text-gray-600">{experience}</span>
-              </div>
-            </div>
-
-            {/* Book appointment button */}
-            <Link href={`/alldoctor/${id}`} className="block cursor-pointer">
-              <button className="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg transition-colors duration-200 mt-2 cursor-pointer">
-                Book Appointment
-              </button>
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-      
-    </>
+      {/* Footer CTA */}
+      <div className="pt-4 mt-4 border-t border-[#F0F4F5]">
+        <Link
+          href={`/alldoctor/${id}`}
+          className="group/btn flex w-full items-center justify-between rounded-full bg-[#FAFAFA] hover:bg-[#243B42] text-[#0D0D0D] hover:text-white border border-[#E6ECEE] hover:border-[#243B42] pl-4 pr-1.5 py-1.5 text-xs font-semibold transition-all duration-200"
+        >
+          <span>Book Appointment</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#243B42] text-white group-hover/btn:bg-white group-hover/btn:text-[#243B42] transition-colors">
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
+      </div>
+    </div>
   );
 };
 

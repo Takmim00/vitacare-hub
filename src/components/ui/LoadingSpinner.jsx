@@ -1,21 +1,26 @@
 "use client";
 
 export default function LoadingSpinner({
-  label = "Loading...",
+  label = "",
   fullScreen = false,
   className = "",
 }) {
   return (
     <div
       className={`flex flex-col items-center justify-center gap-3 ${
-        fullScreen ? "min-h-[60vh]" : "py-12"
+        fullScreen ? "min-h-[50vh]" : "py-10"
       } ${className}`}
       role="status"
       aria-live="polite"
     >
-      <div className="h-9 w-9 rounded-full border-[3px] border-slate-200 border-t-teal-700 animate-spin" />
+      <div className="relative h-8 w-8">
+        <div className="absolute inset-0 rounded-full border-[2.5px] border-[#E6ECEE]" />
+        <div className="absolute inset-0 rounded-full border-[2.5px] border-transparent border-t-[#243B42] border-r-[#3E859B] animate-spin" />
+      </div>
       {label && (
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <p className="text-xs font-medium text-[#5C6B70] tracking-wide">
+          {label}
+        </p>
       )}
     </div>
   );

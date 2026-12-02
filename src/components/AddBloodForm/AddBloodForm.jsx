@@ -1,285 +1,359 @@
-"use client"
+"use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Clock } from "lucide-react";
-import { useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
 const AddBloodForm = () => {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+  const [bloodTypeData, setBloodTypeData] = useState("A+");
+  const [urgencyLevelData, setUrgencyLevelData] = useState("immediate");
+  const [isConsentChecked, setIsConsentChecked] = useState(false);
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [bloodTypeData, setBloodTypeData] = useState("A+");
-    const [urgencyLevelData, setUrgencyLevelData] = useState("immediate");
-    const [isConsentChecked, setIsConsentChecked] = useState(false);
+  const {
+    register,
+    formState: { errors },
+    handleSubmit,
+    reset,
+    setValue,
+  } = useForm();
 
-    const { mutateAsync } = useMutation({
-        mutationFn: async(newBloodPost) => {
-            await axios.post(`/api/addBloodPost`,  newBloodPost )
-            // console.log("From Tanstack:", newBloodPost);
-        },
-        onSuccess: () => {
-            toast.success("New Blood Posted Successfully!!");
-        },
-        onError: (error) => {
-            toast.error(error.response.data.msg);
-        }
-    })
-
-    const {
-        register,
-        formState: { errors },
-        handleSubmit,
-    } = useForm()
-
-    const onSubmit = async (data) => {
-        setIsSubmitting(true)
-
-        try {
-            // Here you would typically send the data to your API
-            // console.log(data)
-            const time = new Date();
-            const newBloodData = {
-                patientName: data.patientName,
-                bloodType: bloodTypeData,
-                unitsNeeded: data.unitsNeeded,
-                urgencyLevel: urgencyLevelData,
-                hospital: data.hospital,
-                location: data.location,
-                contactName: data.contactName,
-                contactPhone: data.contactPhone,
-                contactEmail: data.contactEmail,
-                additionalInfo: data.additionalInfo,
-                consent: isConsentChecked,
-                postedAt: time.getTime(),
-                isDonate: false,
-            };
-            // console.table(newBloodData);
-
-            await mutateAsync(newBloodData);
-
-            // Simulate API call
-            // await new Promise((resolve) => setTimeout(resolve, 1000))
-
-            // toast.success("Blood Posted successfully.");
-
-            // form.reset()
-        } catch (error) {
-            toast.error(error.message);
-        } finally {
-            setIsSubmitting(false)
-        }
+  useEffect(() => {
+    if (session?.user?.email) {
+      setValue("contactEmail", session.user.email);
     }
-    return (
-        <div className="space-y-6">
-            <Card>
-                <CardContent className="pt-6">
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                        <div className="space-y-4">
-                            <h3 className="text-lg font-medium">Patient Information</h3>
+    if (session?.user?.name) {
+      setValue("contactName", session.user.name);
+    }
+  }, [session, setValue]);
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="patientName">
-                                        Patient Name <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input id="patientName" {...register("patientName", { required: true })} placeholder="Enter patient name" />
-                                    {errors.patientName && (
-                                        <p className="text-sm text-red-500">Please enter patinet name.</p>
-                                    )}
-                                </div>
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: async (newBloodPost) => {
+      const res = await axios.post("/api/addBloodPost", newBloodPost);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Blood request posted successfully!");
+      queryClient.invalidateQueries({ queryKey: ["bloodPosts"] });
+      reset({
+        patientName: "",
+        unitsNeeded: "",
+        hospital: "",
+        location: "",
+        contactName: session?.user?.name || "",
+        contactPhone: "",
+        contactEmail: session?.user?.email || "",
+        additionalInfo: "",
+      });
+      setBloodTypeData("A+");
+      setUrgencyLevelData("immediate");
+      setIsConsentChecked(false);
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to post blood request. Please try again."
+      );
+    },
+  });
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="bloodType">
-                                        Blood Type Required <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Select {...register("bloodType")} onValueChange={(value) => setBloodTypeData(value)}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select required blood type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="A+">A+</SelectItem>
-                                            <SelectItem value="A-">A-</SelectItem>
-                                            <SelectItem value="B+">B+</SelectItem>
-                                            <SelectItem value="B-">B-</SelectItem>
-                                            <SelectItem value="AB+">AB+</SelectItem>
-                                            <SelectItem value="AB-">AB-</SelectItem>
-                                            <SelectItem value="O+">O+</SelectItem>
-                                            <SelectItem value="O-">O-</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {errors.bloodType && (
-                                        <p className="text-sm text-red-500">Please select the blood type.</p>
-                                    )}
-                                </div>
-                            </div>
+  const onSubmit = async (data) => {
+    if (!isConsentChecked) {
+      toast.error("Please confirm the emergency consent checkbox.");
+      return;
+    }
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="unitsNeeded">
-                                        Units Needed <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input
-                                        id="unitsNeeded"
-                                        type="number"
-                                        min="1"
-                                        {...register("unitsNeeded", { required: true })}
-                                        placeholder="How many units needed"
-                                    />
-                                    {errors.unitsNeeded && (
-                                        <p className="text-sm text-red-500">Please specify how many units are needed.</p>
-                                    )}
-                                </div>
+    const newBloodData = {
+      patientName: data.patientName.trim(),
+      bloodType: bloodTypeData,
+      unitsNeeded: String(data.unitsNeeded),
+      urgencyLevel: urgencyLevelData,
+      hospital: data.hospital.trim(),
+      location: data.location.trim(),
+      contactName: data.contactName.trim(),
+      contactPhone: data.contactPhone.trim(),
+      contactEmail: (data.contactEmail || session?.user?.email || "")
+        .trim()
+        .toLowerCase(),
+      additionalInfo: (data.additionalInfo || "").trim(),
+      consent: isConsentChecked,
+      postedAt: Date.now(),
+      isDonate: false,
+    };
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="urgencyLevel">
-                                        Urgency Level <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Select {...register("urgencyLevel")} onValueChange={(value) => setUrgencyLevelData(value)}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Immediate (Within hours)" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="immediate">Immediate (Within hours)</SelectItem>
-                                            <SelectItem value="urgent">Urgent (Within 24 hours)</SelectItem>
-                                            <SelectItem value="high">High (Within 48 hours)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {errors.urgencyLevel && (
-                                        <p className="text-sm text-red-500">Please select emergency level.</p>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+    try {
+      await mutateAsync(newBloodData);
+    } catch {
+      // handled by mutation onError
+    }
+  };
 
-                        <div className="space-y-4">
-                            <h3 className="text-lg font-medium">Hospital Information</h3>
+  return (
+    <div className="rounded-[26px] bg-white border border-[#E6ECEE] p-6 sm:p-8 shadow-[0_8px_30px_rgba(36,59,66,0.04)]">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
+        {/* Patient Info */}
+        <div className="space-y-4">
+          <h3 className="text-base font-semibold text-[#0D0D0D] pb-2 border-b border-[#F0F4F5]">
+            Patient Information
+          </h3>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="hospital">
-                                        Hospital Name <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input id="hospital" {...register("hospital", { required: true })} placeholder="Enter hospital name" />
-                                    {errors.hospital && (
-                                        <p className="text-sm text-red-500">Please enter the hospital name.</p>
-                                    )}
-                                </div>
-                            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="patientName">
+                Patient Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="patientName"
+                className="h-11 rounded-xl"
+                {...register("patientName", { required: true })}
+                placeholder="Enter patient name"
+              />
+              {errors.patientName && (
+                <p className="text-xs text-red-500">
+                  Please enter the patient&apos;s name.
+                </p>
+              )}
+            </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="location">
-                                    Hospital Address/Location <span className="text-red-500">*</span>
-                                </Label>
-                                <Textarea
-                                    id="location"
-                                    {...register("location", { required: true })}
-                                    placeholder="Enter complete hospital address with city and landmark if possible"
-                                    className="min-h-[80px]"
-                                />
-                                {errors.location && (
-                                    <p className="text-sm text-red-500">Please enter the full hospital addresss/location.</p>
-                                )}
-                            </div>
-                        </div>
+            <div className="space-y-1.5">
+              <Label>
+                Blood Type Required <span className="text-red-500">*</span>
+              </Label>
+              <Select value={bloodTypeData} onValueChange={setBloodTypeData}>
+                <SelectTrigger className="h-11 rounded-xl">
+                  <SelectValue placeholder="Select required blood type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
+                    (type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    )
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-                        <div className="space-y-4">
-                            <h3 className="text-lg font-medium">Contact Information</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="unitsNeeded">
+                Units Needed <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="unitsNeeded"
+                type="number"
+                min="1"
+                className="h-11 rounded-xl"
+                {...register("unitsNeeded", { required: true, min: 1 })}
+                placeholder="e.g. 2"
+              />
+              {errors.unitsNeeded && (
+                <p className="text-xs text-red-500">
+                  Please specify how many units are needed.
+                </p>
+              )}
+            </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactName">
-                                        Contact Person Name <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input id="contactName" {...register("contactName", { required: true })} placeholder="Enter contact person name" />
-                                    {errors.contactName && (
-                                        <p className="text-sm text-red-500">Please enter contact person name.</p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="contactPhone">
-                                        Contact Phone <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input
-                                        id="contactPhone"
-                                        {...register("contactPhone", { required: true })}
-                                        placeholder="Enter contact phone number"
-                                    />
-                                    {errors.contactPhone && (
-                                        <p className="text-sm text-red-500">Please enter a valid phone number.</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="contactEmail">
-                                    Contact Email <span className="text-red-500">*</span>
-                                </Label>
-                                <Input
-                                    id="contactEmail"
-                                    type="email"
-                                    {...register("contactEmail", { required: true })}
-                                    placeholder="Enter contact email"
-                                />
-                                {errors.contactEmail && (
-                                    <p className="text-sm text-red-500">Please enter a valid email address.</p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="additionalInfo">Additional Information</Label>
-                            <Textarea
-                                id="additionalInfo"
-                                {...register("additionalInfo", { required: true })}
-                                placeholder="Any additional details that might be helpful for donors"
-                                className="min-h-[100px]"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox id="consent"
-                                    checked={isConsentChecked}
-                                    onCheckedChange={(checked) => {
-                                        setIsConsentChecked(checked);
-                                        // setValue(checked);
-                                    }}
-                                    {...register("consent", { required: true })} />
-
-                                <Label htmlFor="consent" className="text-sm">
-                                    I confirm that this is a genuine emergency blood requirement and all the information provided is
-                                    accurate. I consent to making this information public to potential donors.
-                                    <span className="text-red-500"> *</span>
-                                </Label>
-                            </div>
-                            {errors.consent && (
-                                <p className="text-sm text-red-500">You must agree to the terms and conditions.</p>
-                            )}
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center text-amber-600">
-                                <Clock className="h-4 w-4 mr-2" />
-                                <span className="text-sm font-medium">Time is critical in emergencies</span>
-                            </div>
-                            <button type="submit" className="btn bg-[#00BDE0] text-white font-bold px-4 py-2 rounded border-2 border-[#00BDE0] hover:bg-transparent hover:text-[#00BDE0]  disabled:cursor-not-allowed transition-all duration-500 cursor-pointer" disabled={isSubmitting || !isConsentChecked}>
-                                {isSubmitting ? "Submitting..." : "Post Blood Request"}
-                            </button>
-                        </div>
-                    </form>
-                </CardContent>
-            </Card>
+            <div className="space-y-1.5">
+              <Label>
+                Urgency Level <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={urgencyLevelData}
+                onValueChange={setUrgencyLevelData}
+              >
+                <SelectTrigger className="h-11 rounded-xl">
+                  <SelectValue placeholder="Select urgency level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="immediate">
+                    Immediate (Within hours)
+                  </SelectItem>
+                  <SelectItem value="urgent">
+                    Urgent (Within 24 hours)
+                  </SelectItem>
+                  <SelectItem value="high">High (Within 48 hours)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
-    )
-}
+
+        {/* Hospital Info */}
+        <div className="space-y-4">
+          <h3 className="text-base font-semibold text-[#0D0D0D] pb-2 border-b border-[#F0F4F5]">
+            Hospital Information
+          </h3>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="hospital">
+              Hospital Name <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              id="hospital"
+              className="h-11 rounded-xl"
+              {...register("hospital", { required: true })}
+              placeholder="Enter hospital name"
+            />
+            {errors.hospital && (
+              <p className="text-xs text-red-500">
+                Please enter the hospital name.
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="location">
+              Hospital Address / Location{" "}
+              <span className="text-red-500">*</span>
+            </Label>
+            <Textarea
+              id="location"
+              {...register("location", { required: true })}
+              placeholder="Enter complete hospital address, ward/floor, and city"
+              className="min-h-[80px] rounded-xl"
+            />
+            {errors.location && (
+              <p className="text-xs text-red-500">
+                Please enter the hospital address/location.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Contact Info */}
+        <div className="space-y-4">
+          <h3 className="text-base font-semibold text-[#0D0D0D] pb-2 border-b border-[#F0F4F5]">
+            Contact Information
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="contactName">
+                Contact Person Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="contactName"
+                className="h-11 rounded-xl"
+                {...register("contactName", { required: true })}
+                placeholder="Enter contact person name"
+              />
+              {errors.contactName && (
+                <p className="text-xs text-red-500">
+                  Please enter contact person name.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="contactPhone">
+                Contact Phone <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="contactPhone"
+                className="h-11 rounded-xl"
+                {...register("contactPhone", { required: true })}
+                placeholder="+880 1XXX-XXXXXX"
+              />
+              {errors.contactPhone && (
+                <p className="text-xs text-red-500">
+                  Please enter a valid phone number.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="contactEmail">
+              Contact Email <span className="text-red-500">*</span>
+            </Label>
+            <Input
+              id="contactEmail"
+              type="email"
+              className="h-11 rounded-xl"
+              {...register("contactEmail", { required: true })}
+              placeholder="you@example.com"
+            />
+            {errors.contactEmail && (
+              <p className="text-xs text-red-500">
+                Please enter a valid email address.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Additional Info (Optional) */}
+        <div className="space-y-1.5">
+          <Label htmlFor="additionalInfo">
+            Additional Information (Optional)
+          </Label>
+          <Textarea
+            id="additionalInfo"
+            {...register("additionalInfo")}
+            placeholder="Any helpful details for donors (ward number, best time to call, etc.)"
+            className="min-h-[90px] rounded-xl"
+          />
+        </div>
+
+        {/* Consent */}
+        <div className="rounded-2xl bg-[#FAFAFA] border border-[#E6ECEE] p-4 flex items-start space-x-3">
+          <Checkbox
+            id="consent"
+            checked={isConsentChecked}
+            onCheckedChange={(checked) => setIsConsentChecked(Boolean(checked))}
+            className="mt-0.5"
+          />
+          <Label
+            htmlFor="consent"
+            className="text-xs sm:text-sm text-[#4A5A60] leading-relaxed font-normal cursor-pointer"
+          >
+            I confirm that this is a genuine emergency blood requirement and all
+            provided information is accurate. I consent to making this request
+            visible to potential donors.{" "}
+            <span className="text-red-500">*</span>
+          </Label>
+        </div>
+
+        {/* Submit Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+          <div className="flex items-center text-amber-700 text-xs sm:text-sm font-medium">
+            <Clock className="h-4 w-4 mr-2 shrink-0" />
+            <span>Time is critical in emergencies</span>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isPending || !isConsentChecked}
+            className="px-7 h-11 rounded-full text-white text-sm font-medium shadow-[0_8px_20px_rgba(36,59,66,0.2)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            style={{
+              background:
+                "linear-gradient(90deg, #1A2F36 0%, #243B42 52%, #396D7E 100%)",
+            }}
+          >
+            {isPending ? "Posting Request..." : "Post Blood Request"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
 
 export default AddBloodForm;
