@@ -87,7 +87,7 @@ const About = () => {
         </div>
 
         {/* Stats Section */}
-        <div className="container mx-auto mb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {stats.map((stat, index) => {
               const IconComponent = stat.icon
@@ -110,7 +110,7 @@ const About = () => {
         </div>
 
         {/* Mission Section */}
-        <section className="container mx-auto mb-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
           <div className="grid gap-12 lg:grid-cols-2 items-center">
             <div className="order-2 lg:order-1">
               <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
@@ -148,7 +148,7 @@ const About = () => {
         </section>
 
         {/* Services Section */}
-        <section className="container mx-auto mb-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Stethoscope className="w-4 h-4" />
@@ -191,7 +191,7 @@ const About = () => {
         </section>
 
         {/* Team Section */}
-        <section className="container mx-auto mb-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
               <Users className="w-4 h-4" />
@@ -236,7 +236,7 @@ const About = () => {
         </section>
 
         {/* History Section */}
-        <section className="container mx-auto">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-2 items-center">
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-blue-400 rounded-3xl transform -rotate-6"></div>

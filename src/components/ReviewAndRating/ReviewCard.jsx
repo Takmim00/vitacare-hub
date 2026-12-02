@@ -12,7 +12,7 @@ const ReviewCard = ({ name = "Patient", role = "Verified Patient", review, ratin
     .toUpperCase();
 
   return (
-    <Card className="h-full min-h-[260px] bg-white border border-slate-200/90 shadow-none hover:shadow-md transition-shadow duration-200 rounded-xl overflow-hidden flex flex-col justify-between">
+    <Card className="h-[268px] bg-white border border-slate-200/90 shadow-none hover:shadow-md transition-shadow duration-200 rounded-xl overflow-hidden flex flex-col justify-between">
       {/* Body */}
       <div className="p-6 flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">

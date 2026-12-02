@@ -111,7 +111,7 @@ const Navbar = () => {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-1">
+            <div className="hidden xl:flex items-center gap-1">
               {navItems.map((item) => (
                 <Link
                   key={item.name}
@@ -128,7 +128,7 @@ const Navbar = () => {
               ))}
 
               {/* Desktop Auth Buttons */}
-              <div className="ml-2 hidden lg:flex items-center">
+              <div className="ml-2 hidden xl:flex items-center">
                 {status === "authenticated" ? (
                   <div className="relative profile-dropdown-container">
                     <button
@@ -267,7 +267,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Header Right Section */}
-            <div className="flex items-center lg:hidden">
+            <div className="flex items-center xl:hidden">
               {/* Mobile Profile Picture (when authenticated) */}
               {status === "authenticated" && (
                 <div className="relative profile-dropdown-container mr-2">
@@ -389,7 +389,7 @@ const Navbar = () => {
 
         {/* Mobile Menu */}
         <div
-          className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          className={`xl:hidden overflow-hidden transition-all duration-300 ease-in-out ${
             isOpen.menu ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
           }`}
         >

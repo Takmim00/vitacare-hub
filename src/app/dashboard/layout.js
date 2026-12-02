@@ -8,7 +8,7 @@ import Sidebar from "./components/Sidebar"
 import MainContent from "./components/Maincontent"
 import { useMobile } from "../../../hooks/use-mobile"
 import "../globals.css"
-import { useSession } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
 
 export default function DashboardLayout({ children }) {
     const router = useRouter()
@@ -28,10 +28,10 @@ export default function DashboardLayout({ children }) {
         setSidebarOpen(!isMobile)
     }, [isMobile])
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         localStorage.removeItem("isAuthenticated")
         localStorage.removeItem("user")
-        router.push("/")
+        await signOut({ callbackUrl: "/" })
     }
     const { data: session, status } = useSession();
     console.log(session);

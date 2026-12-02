@@ -238,16 +238,15 @@ export default function AppointmentForm({ id }) {
                       mode="single"
                       selected={field.value}
                       onSelect={field.onChange}
-                      disabled={(date) =>
-                        date < new Date() ||
-                        date.getDay() === 0 ||
-                        date.getDay() === 6
-                      }
-                      initialFocus
+                      disabled={(date) => {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        return date < today;
+                      }}
                     />
                   </PopoverContent>
                 </Popover>
-                <FormDescription>Monday to Friday only.</FormDescription>
+                <FormDescription>Select your preferred consultation date.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -327,7 +326,7 @@ export default function AppointmentForm({ id }) {
             disabled={!selectedDepartment}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Doctor name Name</FormLabel>
+                <FormLabel>Doctor Name</FormLabel>
                 <FormControl>
                   <Input placeholder="Enter name" {...field} />
                 </FormControl>

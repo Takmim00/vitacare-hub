@@ -62,7 +62,7 @@ export function TableDemo() {
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          <TableHead>Category</TableHead>
+          <TableHead>Email</TableHead>
           <TableHead>Role</TableHead>
           <TableHead className="text-right">Status</TableHead>
         </TableRow>

@@ -1,9 +1,20 @@
 "use client";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import Link from "next/link";
+import { useState } from "react";
 import { IoMdArrowForward } from "react-icons/io";
 import { IoPlayOutline } from "react-icons/io5";
 
 const Banner = () => {
+  const [videoOpen, setVideoOpen] = useState(false);
+
   return (
     <div className="bg-[#F2FAFF] w-full overflow-hidden">
       <div className="max-w-7xl mx-auto flex flex-col-reverse md:flex-row justify-between px-4 sm:px-6 lg:px-8 py-10 md:py-16 gap-8 md:gap-5">
@@ -31,17 +42,23 @@ const Banner = () => {
           </div>
 
           {/* Buttons */}
-          <div className="flex flex-col sm:flex-row justify-start items-center gap-4 sm:gap-6 md:gap-8 lg:gap-10 mt-3 md:mt-7 w-full">
-            <button className="w-full sm:w-auto bg-[#00BDE0] text-white font-semibold px-5 py-2.5 rounded-3xl border-2 border-[#00BDE0] hover:bg-transparent hover:text-[#00BDE0] transition-all cursor-pointer flex flex-row justify-center items-center gap-2">
-              Read More{" "}
+          <div className="flex flex-col sm:flex-row justify-start items-center gap-4 mt-4 md:mt-7 w-full">
+            <Link href="/alldoctor" className="w-full sm:w-auto">
+              <button className="w-full sm:w-auto bg-teal-700 text-white font-semibold px-6 py-3 rounded-lg border border-teal-700 hover:bg-teal-800 transition-colors cursor-pointer flex flex-row justify-center items-center gap-2">
+                Book Appointment
+                <span>
+                  <IoMdArrowForward />
+                </span>
+              </button>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setVideoOpen(true)}
+              className="w-full sm:w-auto text-teal-800 bg-white font-semibold px-6 py-3 rounded-lg border border-slate-200 hover:border-teal-600 hover:bg-teal-50 transition-colors cursor-pointer flex flex-row justify-center items-center gap-2"
+            >
               <span>
-                <IoMdArrowForward />
+                <IoPlayOutline className="text-lg" />
               </span>
-            </button>
-            <button className="w-full sm:w-auto mt-3 sm:mt-0 text-[#00BDE0] font-semibold px-5 py-2.5 rounded-3xl border-2 border-[#00BDE0] hover:bg-[#00BDE0] hover:text-white hover:border-[#00BDE0] transition-all cursor-pointer flex flex-row justify-center items-center gap-2">
-              <span>
-                <IoPlayOutline />
-              </span>{" "}
               Watch Now
             </button>
           </div>
@@ -116,6 +133,39 @@ const Banner = () => {
           </div>
         </div>
       </div>
+      <Dialog open={videoOpen} onOpenChange={setVideoOpen}>
+        <DialogContent className="sm:max-w-3xl rounded-2xl p-0 overflow-hidden bg-slate-950 border-slate-800 text-white">
+          <DialogHeader className="p-5 pb-3 border-b border-slate-800">
+            <DialogTitle className="text-lg font-bold text-white">
+              VitaCare Hub — Platform Overview
+            </DialogTitle>
+            <DialogDescription className="text-slate-400 text-sm">
+              See how VitaCare Hub connects patients with doctors, 24/7 ambulance dispatch, blood donors, and AI health guidance.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="aspect-video w-full bg-black">
+            {videoOpen && (
+              <iframe
+                className="w-full h-full"
+                src="https://www.youtube.com/embed/74DWwSxsVSs?autoplay=1&rel=0"
+                title="VitaCare Hub Healthcare Platform Overview"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            )}
+          </div>
+          <div className="p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+            <span>Verified Specialists · 24/7 Ambulance · Blood Network · AI Assistant</span>
+            <Link
+              href="/alldoctor"
+              onClick={() => setVideoOpen(false)}
+              className="text-teal-400 hover:text-teal-300 font-semibold"
+            >
+              Explore Doctors →
+            </Link>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
