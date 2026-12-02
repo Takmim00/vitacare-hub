@@ -1,3 +1,5 @@
+import { createDBConn } from "@/lib/createDBConn";
+import User from "@/schemas/userSchema";
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -16,25 +18,25 @@ export const authOptions = {
         const { email, password } = credentials;
 
         try {
-          const res = await fetch(
-            `${process.env.NEXT_PUBLIC_BASE_URL}/api/getUser`,
-            {
-              // Use absolute URL
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, password }),
-            }
-          );
+          await createDBConn();
+          const user = await User.findOne(
+            { email, password },
+            "email displayName userType"
+          ).lean();
 
-          if (!res.ok) {
+          if (!user) {
             return null;
           }
 
-          const user = await res.json();
-
-          return user || null;
+          return {
+            id: user._id.toString(),
+            _id: user._id.toString(),
+            email: user.email,
+            displayName: user.displayName,
+            userType: user.userType,
+          };
         } catch (error) {
-          console.error("Fetch error:", error);
+          console.error("Auth error:", error);
           return null;
         }
       },

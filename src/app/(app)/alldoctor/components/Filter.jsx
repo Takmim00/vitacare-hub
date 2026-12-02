@@ -22,7 +22,7 @@ export function Filter() {
     const { data: allDoctors = [] } = useQuery({
         queryKey: ["allDoctors", `${nameFilter}`],
         queryFn: async () => {
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_BASE_URL}/api/getAllDoctors?query=${nameFilter}`);
+            const res = await axios.get(`/api/getAllDoctors?query=${nameFilter}`);
             return res.data;
         },
     });
@@ -31,10 +31,10 @@ export function Filter() {
     console.log(allDoctors);
 
     // Filter doctors based on all filters
-    const filteredDoctors = allDoctors.filter((doctor) => {
-        const matchesName = doctor.name.toLowerCase().includes(nameFilter.toLowerCase())
-        const matchesCategory = categoryFilter === "" || doctor.category === categoryFilter
-        const matchesGender = genderFilter === "" || doctor.gender === genderFilter
+    const filteredDoctors = (Array.isArray(allDoctors) ? allDoctors : []).filter((doctor) => {
+        const matchesName = (doctor.name || "").toLowerCase().includes(nameFilter.toLowerCase())
+        const matchesCategory = categoryFilter === "" || categoryFilter === "all" || doctor.category === categoryFilter
+        const matchesGender = genderFilter === "" || genderFilter === "all" || doctor.gender === genderFilter
 
         return matchesName && matchesCategory && matchesGender
     })

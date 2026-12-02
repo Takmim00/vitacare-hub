@@ -35,6 +35,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import axios from "axios";
+import toast from "react-hot-toast";
 
 const formSchema = z.object({
   firstName: z.string().min(2, {
@@ -114,17 +116,32 @@ export default function AppointmentForm({ id }) {
     },
   });
 
-  function onSubmit(values) {
+  async function onSubmit(values) {
     setIsSubmitting(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      console.log(values);
-      setIsSubmitting(false);
-
+    try {
+      const payload = {
+        patientName: `${values.firstName} ${values.lastName}`.trim(),
+        email: values.email || session?.user?.email || "",
+        phone: values.phone,
+        date: values.date ? format(values.date, "yyyy-MM-dd") : "",
+        time: values.time,
+        department: values.department,
+        doctorId: id || "",
+        doctorName: values.doctor || "",
+        reason: values.reason,
+        isNewPatient: values.isNewPatient,
+      };
+      await axios.post("/api/appointments", payload);
+      toast.success("Appointment booked successfully!");
       form.reset();
       setSelectedDepartment(null);
-    }, 1500);
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || "Failed to book appointment. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (

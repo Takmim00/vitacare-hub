@@ -1,126 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import AmbulanceCard from "@/components/AmbulanceCard/AmbulanceCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import axios from "axios";
-import { Clock, Filter, MapPin, Search, Shield, Truck } from "lucide-react";
+import {
+  Clock,
+  Filter,
+  MapPin,
+  PhoneCall,
+  Search,
+  Shield,
+  Truck,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 const AmbulanceService = () => {
   const [ambulances, setAmbulances] = useState([]);
-  const [filteredAmbulances, setFilteredAmbulances] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Mock data for demonstration
-  const mockAmbulances = [
-    {
-      _id: "1",
-      ambulanceName: "Emergency Response Unit A1",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 150,
-      location: "Downtown Medical District",
-      phoneNumber: "1234567890",
-      type: "Advanced Life Support",
-      responseTime: "5-8 minutes",
-      equipment: ["Defibrillator", "Oxygen", "IV Equipment"],
-    },
-    {
-      _id: "2",
-      ambulanceName: "Critical Care Transport B2",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 200,
-      location: "North Healthcare Center",
-      phoneNumber: "1234567891",
-      type: "Critical Care",
-      responseTime: "3-5 minutes",
-      equipment: ["Ventilator", "Cardiac Monitor", "Advanced Medications"],
-    },
-    {
-      _id: "3",
-      ambulanceName: "Basic Life Support C3",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 100,
-      location: "South Community Hospital",
-      phoneNumber: "1234567892",
-      type: "Basic Life Support",
-      responseTime: "8-12 minutes",
-      equipment: ["First Aid", "Oxygen", "Basic Monitoring"],
-    },
-    {
-      _id: "4",
-      ambulanceName: "Pediatric Emergency Unit D4",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 180,
-      location: "Children's Medical Center",
-      phoneNumber: "1234567893",
-      type: "Pediatric Specialized",
-      responseTime: "4-7 minutes",
-      equipment: [
-        "Pediatric Equipment",
-        "Specialized Monitors",
-        "Child-Safe Medications",
-      ],
-    },
-    {
-      _id: "5",
-      ambulanceName: "Trauma Response Unit E5",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 250,
-      location: "Trauma Center East",
-      phoneNumber: "1234567894",
-      type: "Trauma Specialized",
-      responseTime: "2-4 minutes",
-      equipment: [
-        "Surgical Equipment",
-        "Blood Products",
-        "Advanced Trauma Care",
-      ],
-    },
-    {
-      _id: "6",
-      ambulanceName: "Mobile ICU Unit F6",
-      ambulanceImage:
-        "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1470&auto=format&fit=crop",
-      rentPrice: 300,
-      location: "Central Hospital",
-      phoneNumber: "1234567895",
-      type: "Mobile ICU",
-      responseTime: "5-10 minutes",
-      equipment: [
-        "ICU Equipment",
-        "Life Support Systems",
-        "Specialized Monitoring",
-      ],
-    },
-  ];
 
   useEffect(() => {
     const fetchAmbulances = async () => {
       try {
         setIsLoading(true);
-        const { data } = await axios.get(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/getAllAmbulances`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            // ✅ Add this to disable caching during SSR
-            cache: "no-store",
-          }
-        );
-        setAmbulances(data);
-        setFilteredAmbulances(data);
+        const { data } = await axios.get("/api/getAllAmbulances");
+        setAmbulances(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Error fetching ambulances:", error);
       } finally {
@@ -131,82 +38,80 @@ const AmbulanceService = () => {
     fetchAmbulances();
   }, []);
 
-  useEffect(() => {
-    let filtered = ambulances;
+  const locations = useMemo(() => {
+    const unique = Array.from(
+      new Set(ambulances.map((a) => a.location).filter(Boolean))
+    );
+    return ["all", ...unique];
+  }, [ambulances]);
 
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (ambulance) =>
-          ambulance.ambulanceName
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
-          ambulance.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          ambulance.type.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
+  const filteredAmbulances = useMemo(() => {
+    return ambulances.filter((ambulance) => {
+      const q = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        (ambulance.ambulanceName || "").toLowerCase().includes(q) ||
+        (ambulance.location || "").toLowerCase().includes(q) ||
+        (ambulance.type || "").toLowerCase().includes(q);
 
-    if (selectedLocation !== "all") {
-      filtered = filtered.filter((ambulance) =>
-        ambulance.location.includes(selectedLocation)
-      );
-    }
+      const matchesLocation =
+        selectedLocation === "all" || ambulance.location === selectedLocation;
 
-    setFilteredAmbulances(filtered);
-  }, [searchTerm, selectedLocation, ambulances]);
+      return matchesSearch && matchesLocation;
+    });
+  }, [ambulances, searchTerm, selectedLocation]);
 
   const stats = [
-    { number: "24/7", label: "Emergency Service", icon: Clock },
-    { number: "50+", label: "Ambulances Available", icon: Truck },
-    { number: "< 5min", label: "Average Response Time", icon: Shield },
-    { number: "99.9%", label: "Success Rate", icon: MapPin },
+    { number: "24/7", label: "Dispatch Ready", icon: Clock },
+    { number: `${ambulances.length || 6}+`, label: "Active Fleet", icon: Truck },
+    { number: "< 10m", label: "Avg Response", icon: Shield },
+    { number: "99.9%", label: "Safe Transfers", icon: MapPin },
   ];
 
-  const locations = ["all", "Downtown", "North", "South", "East", "Central"];
-
   return (
-    <div className="relative overflow-hidden min-h-screen">
-      {/* Background Elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-red-50 via-white to-blue-50"></div>
-      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-red-200/20 to-transparent rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-blue-200/20 to-transparent rounded-full blur-3xl"></div>
+    <div className="relative overflow-hidden min-h-screen bg-gradient-to-b from-sky-50/70 via-white to-teal-50/40">
+      {/* Soft ambient healthcare background accents */}
+      <div className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-sky-200/25 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 left-0 w-96 h-96 bg-teal-200/25 rounded-full blur-3xl" />
 
-      <div className="relative z-10 container mx-auto px-4 py-16">
+      <div className="relative z-10 container mx-auto px-4 py-14 max-w-7xl">
         {/* Header Section */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-red-100 text-red-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-            <Truck className="w-4 h-4" />
-            Emergency Medical Services
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 bg-sky-100/90 text-sky-800 border border-sky-200/70 px-4 py-1.5 rounded-full text-sm font-semibold mb-5">
+            <Truck className="w-4 h-4 text-sky-600" />
+            24/7 Emergency Medical Transport
           </div>
-          <h1 className="text-6xl md:text-7xl font-bold mb-6">
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-4">
             Ambulance{" "}
-            <span className="bg-gradient-to-r from-red-600 to-blue-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#00BDE0] to-teal-600 bg-clip-text text-transparent">
               Service
             </span>
           </h1>
-          <p className="mx-auto max-w-3xl text-xl text-gray-600 leading-relaxed">
-            Fast, reliable emergency medical transportation available 24/7. Our
-            fleet of modern ambulances is equipped with advanced life support
-            systems and staffed by certified paramedics.
+          <p className="mx-auto max-w-2xl text-base md:text-lg text-slate-600 leading-relaxed">
+            Fast, reliable emergency medical transportation available round the
+            clock. Book an ICU, AC, or life-support ambulance directly online.
           </p>
         </div>
 
         {/* Stats Section */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-12">
           {stats.map((stat, index) => {
             const IconComponent = stat.icon;
             return (
               <Card
                 key={index}
-                className="text-center p-6 bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                className="text-center p-5 bg-white/90 backdrop-blur-sm border border-slate-200/70 shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl"
               >
                 <CardContent className="p-0">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-red-500 to-blue-500 rounded-full flex items-center justify-center">
-                    <IconComponent className="w-8 h-8 text-white" />
+                  <div className="w-12 h-12 mx-auto mb-3 bg-gradient-to-br from-[#00BDE0] to-teal-600 rounded-xl flex items-center justify-center shadow-sm">
+                    <IconComponent className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-3xl font-bold text-gray-800 mb-2">
+                  <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">
                     {stat.number}
                   </h3>
-                  <p className="text-gray-600 font-medium">{stat.label}</p>
+                  <p className="text-sm text-slate-500 font-medium">
+                    {stat.label}
+                  </p>
                 </CardContent>
               </Card>
             );
@@ -214,38 +119,46 @@ const AmbulanceService = () => {
         </div>
 
         {/* Search and Filter Section */}
-        <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg mb-12">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row gap-4">
+        <Card className="bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-sm mb-10 rounded-2xl">
+          <CardContent className="p-5">
+            <div className="flex flex-col md:flex-row gap-3.5">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                 <Input
-                  placeholder="Search ambulances by name, location, or type..."
+                  placeholder="Search ambulances by name or area..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-12 border-gray-200 focus:border-red-500 focus:ring-red-500/20"
+                  className="pl-11 h-11 border-slate-200 focus:border-sky-500 focus:ring-sky-500/20 rounded-xl"
                 />
               </div>
-              <div className="flex gap-2">
-                <div className="relative">
-                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <div className="flex gap-2.5">
+                <div className="relative min-w-[200px]">
+                  <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none" />
                   <select
                     value={selectedLocation}
                     onChange={(e) => setSelectedLocation(e.target.value)}
-                    className="pl-10 pr-4 h-12 border border-gray-200 rounded-md focus:border-red-500 focus:ring-red-500/20 bg-white appearance-none cursor-pointer"
+                    className="w-full pl-10 pr-8 h-11 border border-slate-200 rounded-xl focus:border-sky-500 focus:outline-none bg-white text-sm text-slate-700 cursor-pointer"
                   >
                     {locations.map((location) => (
                       <option key={location} value={location}>
-                        {location === "all"
-                          ? "All Locations"
-                          : `${location} Area`}
+                        {location === "all" ? "All Locations" : location}
                       </option>
                     ))}
                   </select>
                 </div>
-                <Button className="h-12 px-6 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white font-semibold">
-                  Search
-                </Button>
+                {(searchTerm || selectedLocation !== "all") && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setSelectedLocation("all");
+                    }}
+                    className="h-11 px-4 rounded-xl border-slate-200 text-slate-600"
+                  >
+                    Reset
+                  </Button>
+                )}
               </div>
             </div>
           </CardContent>
@@ -253,18 +166,17 @@ const AmbulanceService = () => {
 
         {/* Loading State */}
         {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {[...Array(6)].map((_, index) => (
               <Card
                 key={index}
-                className="animate-pulse bg-white/80 backdrop-blur-sm border-0 shadow-lg"
+                className="animate-pulse bg-white border border-slate-200/70 rounded-2xl overflow-hidden"
               >
-                <div className="h-64 bg-gray-200 rounded-t-lg"></div>
-                <CardContent className="p-6">
-                  <div className="h-6 bg-gray-200 rounded mb-4"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded"></div>
+                <div className="h-56 bg-slate-200" />
+                <CardContent className="p-6 space-y-3">
+                  <div className="h-5 bg-slate-200 rounded w-3/4" />
+                  <div className="h-4 bg-slate-200 rounded w-1/2" />
+                  <div className="h-10 bg-slate-200 rounded-xl mt-4" />
                 </CardContent>
               </Card>
             ))}
@@ -274,29 +186,29 @@ const AmbulanceService = () => {
         {/* Ambulances Grid */}
         {!isLoading && (
           <>
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold text-gray-800">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
                 Available Ambulances{" "}
-                <span className="text-lg font-normal text-gray-600">
+                <span className="text-base font-medium text-slate-500">
                   ({filteredAmbulances.length} units)
                 </span>
               </h2>
             </div>
 
             {filteredAmbulances.length === 0 ? (
-              <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <Card className="bg-white border border-slate-200/80 rounded-2xl">
                 <CardContent className="p-12 text-center">
-                  <Truck className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-2xl font-bold text-gray-800 mb-2">
+                  <Truck className="w-14 h-14 text-slate-300 mx-auto mb-3" />
+                  <h3 className="text-xl font-bold text-slate-800 mb-1">
                     No Ambulances Found
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-slate-500">
                     Try adjusting your search criteria or location filter.
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {filteredAmbulances.map((ambulance) => (
                   <AmbulanceCard key={ambulance._id} ambulance={ambulance} />
                 ))}
@@ -305,21 +217,32 @@ const AmbulanceService = () => {
           </>
         )}
 
-        {/* Emergency Contact Section */}
-        <Card className="mt-16 bg-gradient-to-r from-red-500 to-blue-500 border-0 shadow-2xl text-white">
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center">
-              <Shield className="w-8 h-8 text-white" />
+        {/* Calm Emergency Contact Banner */}
+        <Card className="mt-16 bg-gradient-to-r from-slate-900 via-sky-900 to-teal-900 border-0 shadow-xl text-white rounded-3xl overflow-hidden">
+          <CardContent className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4 text-center md:text-left">
+              <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center shrink-0">
+                <PhoneCall className="w-7 h-7 text-sky-300" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold mb-1">
+                  Need Immediate Emergency Support?
+                </h3>
+                <p className="text-sky-100/80 text-sm md:text-base">
+                  Our 24/7 rapid response dispatch hotline is always available.
+                </p>
+              </div>
             </div>
-            <h3 className="text-3xl font-bold mb-4">Emergency? Call Now!</h3>
-            <p className="text-xl mb-6 opacity-90">
-              For immediate emergency medical assistance, call our 24/7
-              emergency hotline
-            </p>
-            <div className="text-4xl font-bold mb-6">📞 911</div>
-            <Button className="bg-white text-red-600 hover:bg-gray-100 font-bold px-8 py-3 text-lg">
-              Call Emergency Line
-            </Button>
+            <div className="flex items-center gap-4">
+              <span className="text-3xl font-extrabold tracking-wider text-sky-300">
+                999
+              </span>
+              <a href="tel:999">
+                <Button className="bg-white text-slate-900 hover:bg-sky-50 font-semibold px-6 h-11 rounded-xl cursor-pointer">
+                  Call Emergency Line
+                </Button>
+              </a>
+            </div>
           </CardContent>
         </Card>
       </div>

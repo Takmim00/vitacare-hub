@@ -12,24 +12,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
-
-// const BloodDonateForm = ({ open, onClose, post, open, open }) => {
-const BloodDonateForm = ({ open, post, setOpen }) => {
-    console.log(post);
-
+const BloodDonateForm = ({ open, post, setOpen, refetch }) => {
     const { mutateAsync } = useMutation({
         mutationFn: async (donarInfo) => {
-            console.log(donarInfo);
-            await axios.post(`/api/......`, donarInfo)
+            await axios.post(`/api/donateBlood`, donarInfo);
         },
         onSuccess: () => {
-            toast.success("Blood Donate Successfully!!");
+            toast.success("Blood donation registered successfully!");
+            refetch?.();
         },
         onError: (error) => {
-            toast.error(error.response.data.msg);
+            toast.error(error?.response?.data?.message || error.message || "Failed to register donation");
         }
     })
 

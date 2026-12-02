@@ -24,7 +24,7 @@ export default function RegisterForm() {
 
     try {
       // 1. Register the user in your database
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/saveUser`, {
+      const res = await fetch(`/api/saveUser`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

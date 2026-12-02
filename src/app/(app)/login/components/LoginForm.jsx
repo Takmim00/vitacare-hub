@@ -22,7 +22,7 @@ export default function LoginForm() {
 
     try {
       // Fetching corresponding user
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/getUser`, {
+      const res = await fetch(`/api/getUser`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

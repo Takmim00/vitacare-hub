@@ -21,7 +21,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import logoImage from "../../../public/assets/images/login/images.png";
+import VitaCareLogo from "../Logo/VitaCareLogo";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState({ menu: false, profile: false });
@@ -105,18 +105,9 @@ const Navbar = () => {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <div className="flex items-center">
-              <div className="relative">
-                <div className="absolute -inset-1 bg-gradient-to-r rounded-full"></div>
-                <div className="relative">
-                  <Link href="/">
-                    <Image
-                      src={logoImage}
-                      className="w-20 h-20 rounded-full"
-                      alt="logo"
-                    />
-                  </Link>
-                </div>
-              </div>
+              <Link href="/" aria-label="VitaCare Hub Home">
+                <VitaCareLogo variant="light" />
+              </Link>
             </div>
 
             {/* Desktop Navigation */}

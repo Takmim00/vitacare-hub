@@ -12,7 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { formatDistanceToNow } from "date-fns";
-import { Clock, Droplet, Filter, Search } from "lucide-react";
+import { Clock, Droplet, Filter, PlusCircle, Search, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 // Mock data for blood requests
@@ -102,18 +103,15 @@ const page = () => {
     if (isLoading) return <p>Loading....</p>
 
     // Filter posts based on search query and filters
-    const filteredPosts = data?.filter((post) => {
-        // Search filter
+    const filteredPosts = (Array.isArray(data) ? data : []).filter((post) => {
         const matchesSearch =
-            post.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            post.hospital.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            post.bloodType.toLowerCase().includes(searchQuery.toLowerCase())
+            (post.patientName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (post.hospital || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (post.location || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (post.bloodType || "").toLowerCase().includes(searchQuery.toLowerCase())
 
-        // Blood type filter
         const matchesBloodType = bloodTypeFilter === "all" || post.bloodType === bloodTypeFilter
-
-        // Urgency filter
-        const matchesUrgency = urgencyFilter === "all" || post.urgencyLevel.toLowerCase() === urgencyFilter.toLowerCase()
+        const matchesUrgency = urgencyFilter === "all" || (post.urgencyLevel || "").toLowerCase() === urgencyFilter.toLowerCase()
 
         return matchesSearch && matchesBloodType && matchesUrgency
     })
@@ -167,8 +165,19 @@ const page = () => {
     return (
         <div className="container mx-auto py-8 px-4">
             <div className="max-w-7xl mx-auto">
-                <div className="text-center mb-8">
-                    <h1 className="text-5xl font-bold mb-2 uppercase">All Blood <span className='text-[#00BDE0]'>Posts</span></h1>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+                    <div>
+                        <h1 className="text-4xl md:text-5xl font-bold uppercase text-slate-900">
+                            Blood <span className='text-[#00BDE0]'>Requests</span>
+                        </h1>
+                        <p className="text-slate-600 mt-1">Donate blood or post an urgent blood request for a patient</p>
+                    </div>
+                    <Link href="/blood">
+                        <Button className="bg-gradient-to-r from-[#00BDE0] to-teal-600 hover:from-sky-600 hover:to-teal-700 text-white font-semibold px-6 h-11 rounded-xl shadow-sm cursor-pointer">
+                            <PlusCircle className="w-4 h-4 mr-2" />
+                            Post Blood Request
+                        </Button>
+                    </Link>
                 </div>
 
                 {/* <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -293,9 +302,18 @@ const page = () => {
                                         <p>Contact Phone: {post.contactPhone}</p>
                                     </div>
                                 </CardContent>
-                                <CardFooter className="bg-muted/50 pt-3">
-                                    <Button onClick={() => handleDonateBlood(post)}
-                                        className="bg-[#00BDE0] text-white font-bold px-4 py-2 rounded border-2 border-[#00BDE0] hover:bg-transparent hover:text-[#00BDE0]  disabled:cursor-not-allowed transition-all duration-300 cursor-pointer w-full">Donate Blood</Button>
+                                <CardFooter className="bg-muted/50 pt-3 flex items-center justify-between gap-2">
+                                    {post.isDonate ? (
+                                        <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-200 py-1.5 px-3 w-full justify-center">
+                                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
+                                            Donor Responded
+                                        </Badge>
+                                    ) : (
+                                        <Button onClick={() => handleDonateBlood(post)}
+                                            className="bg-[#00BDE0] text-white font-bold px-4 py-2 rounded border-2 border-[#00BDE0] hover:bg-transparent hover:text-[#00BDE0] disabled:cursor-not-allowed transition-all duration-300 cursor-pointer w-full">
+                                            Donate Blood
+                                        </Button>
+                                    )}
                                 </CardFooter>
                             </Card>
                         ))}
@@ -320,12 +338,10 @@ const page = () => {
             </div>
 
             <BloodDonateForm
-                // open={isModalOpen}
                 open={open}
-                // onClose={() => setIsModalOpen(false)}
-                // onClose={() => setOpen(false)}
                 setOpen={setOpen}
                 post={selectedPost}
+                refetch={refetch}
             />
         </div>
     )

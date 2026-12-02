@@ -15,29 +15,36 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 export function TableDemo() {
   const [allUsers, setAllUsers] = useState([]);
   useEffect(() => {
     const getAllUsers = async () => {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/getAllUsers`
-      );
+      const res = await fetch(`/api/getAllUsers`);
       const users = await res.json();
-      setAllUsers(users);
+      setAllUsers(Array.isArray(users) ? users : []);
     };
 
     getAllUsers();
   }, []);
 
   const handleStatusChange = async (userId, newStatus) => {
-    await fetch(`/api/updateUserRole`, {
+    const res = await fetch(`/api/updateUserRole`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ id: userId, userType: newStatus }),
     });
+    if (res.ok) {
+      setAllUsers((prev) =>
+        prev.map((u) => (u._id === userId ? { ...u, userType: newStatus } : u))
+      );
+      toast.success(`Role updated to ${newStatus}`);
+    } else {
+      toast.error("Failed to update user role");
+    }
   };
 
   return (
