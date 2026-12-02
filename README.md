@@ -47,6 +47,18 @@
 
 ---
 
+## Demo Test Credentials
+
+Use these demo accounts on `/login` to test each role-based dashboard:
+
+| Role | Email | Password | Dashboard Access |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@vitacarehub.com` | `Admin@123` | Full platform overview, Add/Edit/Delete Doctors, Manage Users, Add Ambulance, Appointments |
+| **Doctor** | `doctor@vitacarehub.com` | `Doctor@123` | Pending Appointments queue, Complete/Cancel consultations, Completed History |
+| **Patient (User)** | `patient@vitacarehub.com` | `Patient@123` | Book Doctors, Book Ambulances, Post Blood Requests, My Bookings, Profile & Password Update |
+
+---
+
 ## Tech Stack
 
 | Layer | Technologies |
