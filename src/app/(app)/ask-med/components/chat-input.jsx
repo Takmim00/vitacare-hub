@@ -1,6 +1,6 @@
 "use client";
 
-import { GoogleGenAI } from "@google/genai";
+import axios from "axios";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -42,22 +42,22 @@ function ChatInput() {
     e.preventDefault();
     if (!message.trim()) return;
 
+    const userText = message.trim();
     setIsLoading(true);
-    setChat((prev) => [...prev, message]);
-    // Here you would typically send the message to your API
-
-    const ai = new GoogleGenAI({
-      apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY,
-    });
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.0-flash",
-      contents: message,
-    });
-    setChat((prev) => [...prev, response.text]);
-
+    setChat((prev) => [...prev, userText]);
     setMessage("");
-    setIsLoading(false);
+
+    try {
+      const { data } = await axios.post("/api/ask-med", { message: userText });
+      setChat((prev) => [...prev, data.text]);
+    } catch (err) {
+      const errMsg =
+        err?.response?.data?.error ||
+        "Unable to reach the AI assistant right now. Please try again.";
+      setChat((prev) => [...prev, errMsg]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
