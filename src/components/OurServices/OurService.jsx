@@ -11,7 +11,7 @@ const OurService = () => {
                     <h1 className="text-4xl font-bold uppercase">Our <span className="text-[#00BDE0]">Services</span></h1>
                 </div>
             </div>
-            <div className='grid lg:grid-cols-4 md:grid-cols-3 grid-cols-1 gap-4 w-11/12 mx-auto'>
+            <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-4 md:grid-cols-3 grid-cols-1 gap-6'>
                 <Link href={"/"}>
                     <div
                         className="group relative cursor-pointer overflow-hidden bg-white px-6 pt-10 pb-8 shadow-xl ring-1 ring-gray-900/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl sm:mx-auto sm:max-w-sm sm:rounded-lg sm:px-10">

@@ -6,7 +6,7 @@ import { IoPlayOutline } from "react-icons/io5";
 const Banner = () => {
   return (
     <div className="bg-[#F2FAFF] w-full overflow-hidden">
-      <div className="container mx-auto flex flex-col-reverse md:flex-row justify-between px-4 sm:px-6 md:px-8 lg:px-10 py-10 md:py-16 gap-8 md:gap-5">
+      <div className="max-w-7xl mx-auto flex flex-col-reverse md:flex-row justify-between px-4 sm:px-6 lg:px-8 py-10 md:py-16 gap-8 md:gap-5">
         {/* Text Container */}
         <div className="flex-1 flex flex-col gap-4 md:gap-5 mt-8 md:mt-0">
           {/* Text */}

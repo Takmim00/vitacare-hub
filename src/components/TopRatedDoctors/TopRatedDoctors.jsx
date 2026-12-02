@@ -34,8 +34,8 @@ const TopRatedDoctors = () => {
     }, []);
 
     return (
-        <div className="container mx-auto">
-            <div className="bg-white px-5 md:px-10 lg:px-4 py-12 gap-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white py-12 gap-5">
                 <div className="text-center">
                     <h2 className="text-3xl md:text-4xl font-bold uppercase text-slate-900">
                         Meet The Top <span className="text-[#00BDE0]">Rated Doctors</span>

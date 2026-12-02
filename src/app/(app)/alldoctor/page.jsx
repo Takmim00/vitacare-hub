@@ -3,10 +3,8 @@ import { Filter } from './components/Filter';
 
 const page = () => {
     return (
-        <div>
-            <div className='mt-10 max-w-11/12 mx-auto'>
-                <Filter></Filter>
-            </div>
+        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10'>
+            <Filter></Filter>
         </div>
     );
 };
