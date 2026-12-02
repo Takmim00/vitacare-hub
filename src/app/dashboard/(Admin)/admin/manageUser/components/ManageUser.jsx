@@ -14,16 +14,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 export function TableDemo() {
   const [allUsers, setAllUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
     const getAllUsers = async () => {
-      const res = await fetch(`/api/getAllUsers`);
-      const users = await res.json();
-      setAllUsers(Array.isArray(users) ? users : []);
+      try {
+        const res = await fetch(`/api/getAllUsers`);
+        const users = await res.json();
+        setAllUsers(Array.isArray(users) ? users : []);
+      } finally {
+        setLoading(false);
+      }
     };
 
     getAllUsers();
@@ -46,6 +52,10 @@ export function TableDemo() {
       toast.error("Failed to update user role");
     }
   };
+
+  if (loading) {
+    return <LoadingSpinner label="Loading users..." />;
+  }
 
   return (
     <Table>

@@ -4,28 +4,26 @@ export default function VitaCareLogo({ variant = "light" }) {
   const isDark = variant === "dark";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none group shrink-0 whitespace-nowrap">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#00BDE0] via-sky-500 to-teal-600 shadow-md shadow-sky-500/20 transition-transform duration-300 group-hover:scale-105">
+    <div className="inline-flex items-center gap-2.5 select-none shrink-0 whitespace-nowrap">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
         <svg
-          viewBox="0 0 36 36"
+          viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-6 w-6"
+          className="h-5 w-5"
           aria-hidden="true"
         >
-          {/* Heart outline */}
           <path
-            d="M18 30.5C18 30.5 5.5 22.8 5.5 13.5C5.5 9.6 8.6 6.5 12.5 6.5C14.9 6.5 17 7.8 18 9.7C19 7.8 21.1 6.5 23.5 6.5C27.4 6.5 30.5 9.6 30.5 13.5C30.5 22.8 18 30.5 18 30.5Z"
-            stroke="white"
-            strokeWidth="2.2"
+            d="M12 20.5C12 20.5 3.5 15.2 3.5 8.8C3.5 6.1 5.6 4 8.3 4C10 4 11.4 4.9 12 6.2C12.6 4.9 14 4 15.7 4C18.4 4 20.5 6.1 20.5 8.8C20.5 15.2 12 20.5 12 20.5Z"
+            stroke="currentColor"
+            strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Medical pulse line */}
           <path
-            d="M9.5 17.5H13.5L15.6 13.2L18.4 21.8L20.8 16.2L22.5 17.5H26.5"
-            stroke="white"
-            strokeWidth="2.2"
+            d="M7 11.5H9.5L10.8 9L12.6 14L14.1 10.7L15 11.5H17"
+            stroke="currentColor"
+            strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -33,28 +31,21 @@ export default function VitaCareLogo({ variant = "light" }) {
       </div>
       <div className="flex flex-col leading-none">
         <span
-          className={`text-xl font-extrabold tracking-tight ${
+          className={`text-lg font-bold tracking-tight ${
             isDark ? "text-white" : "text-slate-900"
           }`}
         >
-          Vita
-          <span className="bg-gradient-to-r from-[#00BDE0] to-teal-500 bg-clip-text text-transparent">
-            Care
-          </span>{" "}
-          <span
-            className={`font-semibold ${
-              isDark ? "text-sky-300" : "text-teal-600"
-            }`}
-          >
+          VitaCare{" "}
+          <span className={isDark ? "text-teal-400" : "text-teal-700"}>
             Hub
           </span>
         </span>
         <span
-          className={`text-[10px] font-medium tracking-widest uppercase mt-0.5 ${
+          className={`text-[10px] font-medium tracking-wider uppercase mt-0.5 ${
             isDark ? "text-slate-400" : "text-slate-500"
           }`}
         >
-          Smart Healthcare
+          Healthcare
         </span>
       </div>
     </div>

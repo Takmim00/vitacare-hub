@@ -5,6 +5,7 @@ import { Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import LoadingSpinner from "@/components/ui/LoadingSpinner"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import DoctorCard from "./DoctorCard"
 import { useQuery } from "@tanstack/react-query"
@@ -19,7 +20,7 @@ export function Filter() {
     const [genderFilter, setGenderFilter] = useState("")
 
 
-    const { data: allDoctors = [] } = useQuery({
+    const { data: allDoctors = [], isLoading } = useQuery({
         queryKey: ["allDoctors", `${nameFilter}`],
         queryFn: async () => {
             const res = await axios.get(`/api/getAllDoctors?query=${nameFilter}`);
@@ -85,33 +86,39 @@ export function Filter() {
                 </div>
             </div>
 
-            {/* Results count */}
-            <div className="text-sm text-muted-foreground">Found {filteredDoctors.length} doctors</div>
+            {isLoading ? (
+                <LoadingSpinner label="Loading specialists..." />
+            ) : (
+                <>
+                    {/* Results count */}
+                    <div className="text-sm text-slate-500 font-medium">
+                        Found {filteredDoctors.length} specialists
+                    </div>
 
-            {/* Results grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {
-                    filteredDoctors?.map((doctor) =>
-                        <DoctorCard key={doctor.id} doctor={doctor} />
-                    )
-                }
-            </div>
+                    {/* Results grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {filteredDoctors.map((doctor) => (
+                            <DoctorCard key={doctor._id} doctor={doctor} />
+                        ))}
+                    </div>
 
-            {filteredDoctors.length === 0 && (
-                <div className="text-center py-10">
-                    <p className="text-muted-foreground">No doctors found matching your criteria</p>
-                    <Button
-                        variant="outline"
-                        className="mt-4"
-                        onClick={() => {
-                            setNameFilter("")
-                            setCategoryFilter("")
-                            setGenderFilter("")
-                        }}
-                    >
-                        Clear filters
-                    </Button>
-                </div>
+                    {filteredDoctors.length === 0 && (
+                        <div className="text-center py-12 bg-white border border-slate-200 rounded-xl">
+                            <p className="text-slate-600 font-medium">No doctors found matching your criteria</p>
+                            <Button
+                                variant="outline"
+                                className="mt-4"
+                                onClick={() => {
+                                    setNameFilter("")
+                                    setCategoryFilter("")
+                                    setGenderFilter("")
+                                }}
+                            >
+                                Clear filters
+                            </Button>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     )

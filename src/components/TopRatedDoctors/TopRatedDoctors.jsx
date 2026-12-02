@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import TopRatedDoctorsCard from "../TopRatedDoctorsCard/TopRatedDoctorsCard";
 
 const TopRatedDoctors = () => {
@@ -43,11 +44,7 @@ const TopRatedDoctors = () => {
                 </div>
 
                 {loading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-10">
-                        {[...Array(4)].map((_, i) => (
-                            <div key={i} className="h-80 rounded-2xl bg-slate-100 animate-pulse" />
-                        ))}
-                    </div>
+                    <LoadingSpinner label="Loading top specialists..." />
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-10">
                         {topDoctors.map((doctor) => (

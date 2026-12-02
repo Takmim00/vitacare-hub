@@ -6,10 +6,12 @@ import { Swiper, SwiperSlide } from "swiper/react"
 import { Autoplay } from "swiper/modules"
 import "swiper/css"
 import "swiper/css/autoplay"
+import LoadingSpinner from "@/components/ui/LoadingSpinner"
 import ReviewCard from "./ReviewCard"
 
 const ReviewAndRating = () => {
   const [reviews, setReviews] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchReviews = async () => {
@@ -25,10 +27,20 @@ const ReviewAndRating = () => {
         setReviews(mapped)
       } catch (err) {
         console.error("Failed to fetch reviews:", err)
+      } finally {
+        setLoading(false)
       }
     }
     fetchReviews()
   }, [])
+
+  if (loading) {
+    return (
+      <section className="bg-gradient-to-br from-sky-50 to-teal-50 py-16">
+        <LoadingSpinner label="Loading patient reviews..." />
+      </section>
+    )
+  }
 
   if (reviews.length === 0) return null
 

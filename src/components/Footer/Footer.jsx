@@ -48,29 +48,29 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800/80">
+    <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
       {/* Top CTA Strip */}
-      <div className="border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-sky-950/60 to-teal-950/60">
+      <div className="border-b border-slate-800 bg-slate-950/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-sky-400 mb-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-teal-400 mb-1">
               24/7 Compassionate Care
             </p>
-            <h2 className="text-2xl font-bold text-white">
+            <h2 className="text-xl md:text-2xl font-bold text-white">
               Ready to book your next consultation?
             </h2>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/alldoctor"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00BDE0] to-teal-500 hover:from-sky-500 hover:to-teal-600 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm transition-colors"
             >
               Book Appointment
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/ambulance"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-slate-700 hover:border-sky-500/60 hover:bg-slate-900 text-slate-100 font-semibold text-sm transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-700 hover:border-slate-500 hover:bg-slate-800 text-slate-100 font-medium text-sm transition-colors"
             >
               Emergency Ambulance
             </Link>
@@ -182,7 +182,7 @@ const Footer = () => {
                   <button
                     type="submit"
                     aria-label="Subscribe"
-                    className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#00BDE0] to-teal-500 hover:from-sky-500 hover:to-teal-600 px-4 text-white transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center rounded-lg bg-teal-600 hover:bg-teal-700 px-4 text-white transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                   </button>

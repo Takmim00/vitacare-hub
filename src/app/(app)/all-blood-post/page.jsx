@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -100,7 +101,7 @@ const page = () => {
 
     console.log(data);
 
-    if (isLoading) return <p>Loading....</p>
+    if (isLoading) return <LoadingSpinner fullScreen label="Loading blood requests..." />
 
     // Filter posts based on search query and filters
     const filteredPosts = (Array.isArray(data) ? data : []).filter((post) => {
@@ -167,13 +168,13 @@ const page = () => {
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
                     <div>
-                        <h1 className="text-4xl md:text-5xl font-bold uppercase text-slate-900">
-                            Blood <span className='text-[#00BDE0]'>Requests</span>
+                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
+                            Blood <span className="text-teal-700">Requests</span>
                         </h1>
-                        <p className="text-slate-600 mt-1">Donate blood or post an urgent blood request for a patient</p>
+                        <p className="text-slate-600 text-sm md:text-base mt-1">Donate blood or post an urgent blood request for a patient</p>
                     </div>
                     <Link href="/blood">
-                        <Button className="bg-gradient-to-r from-[#00BDE0] to-teal-600 hover:from-sky-600 hover:to-teal-700 text-white font-semibold px-6 h-11 rounded-xl shadow-sm cursor-pointer">
+                        <Button className="bg-teal-700 hover:bg-teal-800 text-white font-medium px-5 h-10 rounded-lg cursor-pointer">
                             <PlusCircle className="w-4 h-4 mr-2" />
                             Post Blood Request
                         </Button>

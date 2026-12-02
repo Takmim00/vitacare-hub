@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import axios from "axios";
 import { Ambulance, Calendar, Clock, Droplet, MapPin, Stethoscope } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -58,19 +59,19 @@ const UserDashboard = () => {
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link href="/alldoctor">
-            <Button className="bg-gradient-to-r from-[#00BDE0] to-teal-600 text-white rounded-xl cursor-pointer">
+            <Button className="bg-teal-700 hover:bg-teal-800 text-white rounded-lg cursor-pointer">
               <Stethoscope className="w-4 h-4 mr-1.5" />
               Book Doctor
             </Button>
           </Link>
           <Link href="/ambulance">
-            <Button variant="outline" className="rounded-xl cursor-pointer">
+            <Button variant="outline" className="rounded-lg cursor-pointer">
               <Ambulance className="w-4 h-4 mr-1.5" />
               Book Ambulance
             </Button>
           </Link>
           <Link href="/dashboard/user/add-blood-post">
-            <Button variant="outline" className="rounded-xl cursor-pointer">
+            <Button variant="outline" className="rounded-lg cursor-pointer">
               <Droplet className="w-4 h-4 mr-1.5" />
               Post Blood Request
             </Button>
@@ -79,10 +80,7 @@ const UserDashboard = () => {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="h-48 rounded-2xl bg-slate-100 animate-pulse" />
-          <div className="h-48 rounded-2xl bg-slate-100 animate-pulse" />
-        </div>
+        <LoadingSpinner label="Loading your bookings..." />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Doctor Appointments */}

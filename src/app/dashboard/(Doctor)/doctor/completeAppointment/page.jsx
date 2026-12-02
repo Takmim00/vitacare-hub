@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import axios from "axios";
 import { Calendar, CheckCircle2, Clock, Mail, Phone, Search } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -58,11 +59,7 @@ export default function CompletedAppointmentsPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-slate-100 animate-pulse" />
-          ))}
-        </div>
+        <LoadingSpinner label="Loading completed appointments..." />
       ) : filtered.length === 0 ? (
         <Card className="rounded-2xl border-slate-200/80">
           <CardContent className="p-12 text-center text-slate-500">
