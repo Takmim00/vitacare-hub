@@ -1,17 +1,15 @@
 
-# Ai Powered Health Care Website
-## Project Name -( Smart Med Appointments )
-## Live Link - https://smart-med-appointments.vercel.app
-## Purpose
---   
+# VitaCare Hub — AI-Powered Healthcare Platform
 
-### --- 🧠 Key Features
+An all-in-one healthcare web application built with Next.js, MongoDB, NextAuth, and Google Gemini AI.
+
+### 🧠 Key Features
 
 - 🔐 **Authentication System**  
-  Secure user login/signup with JWT and role-based access (Admin, Doctor, Patient).
+  Secure user login/signup with NextAuth (Credentials + Google OAuth) and role-based access (Admin, Doctor, Patient).
 
-- 🤖 **AI Integration (DeepSeek AI)**  
-  Integrated DeepSeek AI to assist users with smart health queries and appointment suggestions.
+- 🤖 **AI Health Assistant (Google Gemini AI)**  
+  Integrated Gemini AI to assist users with smart health queries and appointment suggestions.
 
 - 💉 **Blood Donation System**  
   Allows users to register as donors or request blood, with location-based filtering.
@@ -93,34 +91,27 @@
 | Backend      | Node.js, Express.js          |
 | Database     | MongoDB with Mongoose        |
 | Authentication | JWT, NextAuth (if used)     |
-| AI Assistant | DeepSeek AI API              |
-| Deployment   | Vercel / Render              |
+| AI Assistant | Google Gemini AI API         |
+| Deployment   | Vercel                       |
 
 ---
-
-### Contributor
-* Ahanaf Mubasshir ( Team Leader )
-* Sakibur Rahman ( Backend Developer ) 
-* Md. Afsar Hossain ( Frontend Developer )
-* Abu Sayed Sarker ( Frontend Developer ) 
-* A S M Maghferat Takmim ( Frontend Developer )
-
 
 ## 🧪 Local Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/ahanaf607307/smart-med-appointments-healthcare-nextjs.git
+git clone https://github.com/Takmim00/vitacare-hub.git
 
 # Go into the project directory
-cd smart-med-appointments
+cd vitacare-hub
 
 # Install dependencies
 npm install
 
-# Add your environment variables
-touch .env.local
+# Add your environment variables in .env.local
+# (See required variables below)
 
 # Run the development server
 npm run dev
+```
 

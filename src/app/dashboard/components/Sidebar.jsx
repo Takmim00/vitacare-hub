@@ -102,7 +102,7 @@ export default function Sidebar({
         {/* Sidebar header */}
         <div className="flex h-16 items-center justify-center border-b px-4">
           <Link href="/" className="text-xl font-bold text-primary">
-            Medical Admin
+            VitaCare Hub
           </Link>
         </div>
 

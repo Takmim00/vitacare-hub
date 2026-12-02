@@ -74,7 +74,7 @@ const Footer = () => {
           {/* Header */}
           <div className="flex md:flex-row flex-col md:justify-between items-center">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent animate-gradient">
-              SmartMed
+              VitaCare Hub
             </h1>
             <div className="flex gap-3 mt-6 md:mt-0">
               <Link href={"/about"}>
@@ -149,7 +149,7 @@ const Footer = () => {
                   <Mail className="text-blue-400 w-5 h-5" />
                   <div>
                     <p className="text-sm text-gray-300">Email Us</p>
-                    <p className="font-medium">smartmed@gmail.com</p>
+                    <p className="font-medium">contact@vitacarehub.com</p>
                   </div>
                 </div>
 
@@ -180,12 +180,12 @@ const Footer = () => {
           {/* Bottom Footer */}
           <div className="mt-12 pt-6 border-t border-gray-700">
             <div className="flex flex-col md:flex-row justify-between items-center gap-4 pb-8">
-              <p className="text-sm text-gray-300">© {currentYear} HelthCARE. All Rights Reserved</p>
+              <p className="text-sm text-gray-300">© {currentYear} VitaCare Hub. All Rights Reserved</p>
               <div className="flex items-center gap-2">
                 <p className="text-sm text-gray-300">Made with</p>
                 <Heart className="text-red-500 w-4 h-4 animate-pulse" />
                 <p className="text-sm text-gray-300">by</p>
-                <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">HelthCARE</span>
+                <span className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">VitaCare Hub</span>
               </div>
             </div>
           </div>
