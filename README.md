@@ -1,117 +1,128 @@
+<div align="center">
 
-# VitaCare Hub — AI-Powered Healthcare Platform
+# VitaCare Hub — Smart Healthcare & Doctor Appointment Platform
 
-An all-in-one healthcare web application built with Next.js, MongoDB, NextAuth, and Google Gemini AI.
+**An all-in-one AI-powered healthcare web application built with Next.js 15, MongoDB, NextAuth, Tailwind CSS v4, and Google Gemini AI.**
 
-### 🧠 Key Features
+![Next.js](https://img.shields.io/badge/Next.js_15-0D0D0D?style=for-the-badge&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React_19-243B42?style=for-the-badge&logo=react&logoColor=C5DEE6)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-243B42?style=for-the-badge&logo=tailwindcss&logoColor=C5DEE6)
+![MongoDB](https://img.shields.io/badge/MongoDB-243B42?style=for-the-badge&logo=mongodb&logoColor=C5DEE6)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini_AI-243B42?style=for-the-badge&logo=googlegemini&logoColor=C5DEE6)
 
-- 🔐 **Authentication System**  
-  Secure user login/signup with NextAuth (Credentials + Google OAuth) and role-based access (Admin, Doctor, Patient).
+<br />
 
-- 🤖 **AI Health Assistant (Google Gemini AI)**  
-  Integrated Gemini AI to assist users with smart health queries and appointment suggestions.
+<img src="./public/banners/vitacare-banner-1-hero-responsive.png" alt="VitaCare Hub — Desktop and Mobile Responsive Showcase" width="100%" />
 
-- 💉 **Blood Donation System**  
-  Allows users to register as donors or request blood, with location-based filtering.
-
-- 🚑 **Ambulance Service Booking**  
-  Real-time ambulance availability with location tracking and emergency booking system.
-
-- 🌟 **Top Doctors Section**  
-  Displays highly rated doctors with specialties, available slots, and quick appointment booking.
-
-- 💬 **Customer Reviews & Ratings**  
-  Patients can leave feedback and ratings for doctors and services after appointments.
-
-- 🗓️ **Dynamic Appointment Scheduling**  
-  Doctors can manage availability; users can book, cancel, or reschedule appointments.
-
-- 📲 **Mobile-Friendly UI**  
-  Fully responsive design optimized for both desktop and mobile devices.
+</div>
 
 ---
 
-## Dependencies used
-  
-  | - "dependencies":    |   {               |
-|--------------|------------------------------|
+## Platform Showcase
 
-    "@hookform/resolvers": "^5.0.1",
-    "@radix-ui/react-alert-dialog": "^1.1.6",
-    "@radix-ui/react-avatar": "^1.1.3",
-    "@radix-ui/react-checkbox": "^1.1.4",
-    "@radix-ui/react-collapsible": "^1.1.3",
-    "@radix-ui/react-dialog": "^1.1.6",
-    "@radix-ui/react-dropdown-menu": "^2.1.6",
-    "@radix-ui/react-label": "^2.1.2",
-    "@radix-ui/react-popover": "^1.1.6",
-    "@radix-ui/react-radio-group": "^1.2.3",
-    "@radix-ui/react-select": "^2.1.6",
-    "@radix-ui/react-slot": "^1.1.2",
-    "@tanstack/react-query": "^5.70.0",
-    "@tanstack/react-query-devtools": "^5.70.0",
-    "axios": "^1.8.4",
-    "bcrypt": "^5.1.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "date-fns": "^4.1.0",
-    "lucide": "^0.484.0",
-    "lucide-react": "^0.484.0",
-    "mongoose": "^8.13.1",
-    "next": "15.2.4",
-    "next-auth": "^4.24.11",
-    "next-themes": "^0.4.6",
-    "react": "^19.0.0",
-    "react-day-picker": "^9.6.4",
-    "react-dom": "^19.0.0",
-    "react-hook-form": "^7.55.0",
-    "react-hot-toast": "^2.5.2",
-    "react-icons": "^5.5.0",
-    "react-markdown": "^10.1.0",
-    "react-multi-carousel": "^2.8.5",
-    "react-rating": "^2.0.5",
-    "shadcn-ui": "^0.9.5",
-    "sharp": "^0.33.5",
-    "sonner": "^2.0.2",
-    "swiper": "^11.2.6",
-    "tailwind-merge": "^3.0.2",
-    "tw-animate-css": "^1.2.5",
-    "zod": "^3.24.2"
-  }
----
--- 
+<div align="center">
+  <img src="./public/banners/vitacare-banner-2-multipage-showcase.png" alt="VitaCare Hub — Specialists, Ask-Med AI & Healthcare Platform Showcase" width="100%" />
+</div>
 
 ---
 
-## 🛠️ Technologies Used
+## Key Features
 
-| Category     | Stack / Tools                |
-|--------------|------------------------------|
-| Frontend     | Next.js, Tailwind CSS |
-| Backend      | Node.js, Express.js          |
-| Database     | MongoDB with Mongoose        |
-| Authentication | JWT, NextAuth (if used)     |
-| AI Assistant | Google Gemini AI API         |
-| Deployment   | Vercel                       |
+- **Role-Based Authentication & Security**  
+  Secure sign-in & registration powered by **NextAuth.js** (Credentials + Google OAuth with automatic MongoDB sync), protected middleware routing, admin-guarded API endpoints, and in-profile **Password Update** support.
+- **Verified Specialist Directory & Instant Booking**  
+  Filter board-certified doctors by specialty, hospital, location, and gender, view dedicated specialist profiles with auto-filled booking forms, and track/cancel appointments from the personal dashboard.
+- **Ask-Med AI Health Assistant (Google Gemini AI)**  
+  24/7 conversational AI assistant with starter clinical prompts, markdown-formatted responses, and support for both Google AI Studio (`AIza`) and Vertex AI Express (`AQ.`) keys.
+- **24/7 Emergency Ambulance Dispatch**  
+  Browse ICU, AC, and life-support ambulances by area with transparent per-trip pricing, instant booking modal, direct emergency call actions, and live booking tracking.
+- **Community Blood Bank & Donor Network**  
+  Post urgent blood requests with blood group, units needed, hospital, and urgency level, filter active requests by blood group, and register as a verified donor.
+- **Role-Based Workspaces (Patient · Doctor · Admin)**  
+  - **Patient:** Track doctor appointments, ambulance bookings, and posted blood requests; cancel pending bookings; manage profile & password.
+  - **Doctor:** Review incoming pending appointments, mark consultations complete, and view completed consultation history.
+  - **Admin:** Add/Edit/Delete doctors, manage user roles (`Patient`, `Doctor`, `Admin`), and add ambulances to the 24/7 fleet.
+- **Verified Patient Reviews & Editorial UI/UX**  
+  Interactive testimonial carousel connected to MongoDB, frosted-glass sticky navigation, smooth loading skeletons, custom brand icon, and a cohesive editorial design system (`#243B42` Deep Teal-Slate + `#C5DEE6` Soft Ice Blue).
 
 ---
 
-## 🧪 Local Setup
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js 15 (App Router & Turbopack), React 19, Tailwind CSS v4, Radix UI / Shadcn UI, Lucide Icons, Swiper |
+| **State & Forms** | TanStack React Query v5, React Hook Form, Zod, Axios, React Hot Toast |
+| **Backend & API** | Next.js Route Handlers (`src/app/api/*`), NextAuth.js v4 |
+| **Database** | MongoDB Atlas with Mongoose ODM (serverless-safe connection caching) |
+| **AI Integration** | Google Gemini API (`gemini-2.5-flash` / `gemini-2.0-flash`) |
+| **Deployment** | Vercel |
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── (app)/                 # Public routes (Home, All Doctors, Booking, Ambulance, Blood, Ask-Med, About, Contact, Login, Register, User Profile)
+│   ├── api/                   # REST & auth API routes (appointments, ambulanceBookings, addDoctor, deleteDoctor, allBloodPosts, ask-med, changePassword, etc.)
+│   ├── dashboard/             # Protected role-based workspaces (Overview, User, Doctor, Admin)
+│   ├── icon.svg               # Custom VitaCare Hub vector favicon
+│   └── not-found.js           # Custom 404 page
+├── components/                # Modular UI & feature components (Navbar, Banner, Stat, OurServices, WhyChooseUs, TopRatedDoctors, FaqSection, ReviewAndRating, Footer, etc.)
+├── lib/                       # Serverless MongoDB connection helper & utilities
+└── schemas/                   # Mongoose schemas (User, Doctor, Appointment, Ambulance, AmbulanceBooking, Blood, BloodDonation, Review)
+```
+
+---
+
+## Local Setup
+
+### 1. Clone & Install
 
 ```bash
-# Clone the repository
 git clone https://github.com/Takmim00/vitacare-hub.git
-
-# Go into the project directory
 cd vitacare-hub
-
-# Install dependencies
 npm install
+```
 
-# Add your environment variables in .env.local
-# (See required variables below)
+### 2. Configure Environment Variables
 
-# Run the development server
+Create a `.env.local` file in the project root:
+
+```env
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=your_nextauth_secret
+
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
+
+DB_USERNAME=your_mongodb_username
+DB_PASSWORD=your_mongodb_password
+MONGO_URI="mongodb+srv://<db_username>:<db_password>@your-cluster.mongodb.net/VITACARE_HUB_DB?retryWrites=true&w=majority"
+
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+### 3. Run Development Server
+
+```bash
 npm run dev
 ```
 
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Deployment (Vercel)
+
+1. Push the repository to GitHub and import it into **Vercel**.
+2. Add all environment variables from `.env.local` in **Vercel Project Settings → Environment Variables** (set `NEXTAUTH_URL` to your production domain, e.g., `https://vitacare-hub.vercel.app`).
+3. Add your production callback URL (`https://your-domain.vercel.app/api/auth/callback/google`) to **Google Cloud Console → OAuth 2.0 Credentials → Authorized redirect URIs**.
+
+---
+
+<div align="center">
+  Crafted with care by <strong>VitaCare Hub</strong>
+</div>
