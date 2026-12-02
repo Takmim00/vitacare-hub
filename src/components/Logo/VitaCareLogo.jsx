@@ -4,8 +4,8 @@ export default function VitaCareLogo({ variant = "light" }) {
   const isDark = variant === "dark";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none group">
-      <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00BDE0] via-sky-500 to-teal-600 shadow-md shadow-sky-500/20 transition-transform duration-300 group-hover:scale-105">
+    <div className="inline-flex items-center gap-2.5 select-none group shrink-0 whitespace-nowrap">
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#00BDE0] via-sky-500 to-teal-600 shadow-md shadow-sky-500/20 transition-transform duration-300 group-hover:scale-105">
         <svg
           viewBox="0 0 36 36"
           fill="none"
