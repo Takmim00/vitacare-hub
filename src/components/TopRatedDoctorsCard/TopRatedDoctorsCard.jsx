@@ -77,8 +77,8 @@ const TopRatedDoctorsCard = ({ doctor }) => {
           {/* Doctor info */}
           <div className="space-y-4">
             <div>
-              <Link href={`/top-doctors/${id}`} className="group/link">
-                <h2 className="text-xl font-bold tracking-tight group-hover/link:text-cyan-600 transition-colors flex items-center">
+              <Link href={`/alldoctor/${id}`} className="group/link cursor-pointer">
+                <h2 className="text-xl font-bold tracking-tight group-hover/link:text-teal-700 transition-colors flex items-center">
                   {name}
                   <ArrowUpRight className="h-4 w-4 ml-1 opacity-0 group-hover/link:opacity-100 transition-opacity" />
                 </h2>
@@ -111,8 +111,8 @@ const TopRatedDoctorsCard = ({ doctor }) => {
             </div>
 
             {/* Book appointment button */}
-            <Link href={`/top-doctors/${id}`}>
-              <button className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-medium rounded-lg transition-all duration-300 mt-2">
+            <Link href={`/alldoctor/${id}`} className="block cursor-pointer">
+              <button className="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg transition-colors duration-200 mt-2 cursor-pointer">
                 Book Appointment
               </button>
             </Link>

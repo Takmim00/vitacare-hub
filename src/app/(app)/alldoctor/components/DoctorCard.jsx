@@ -91,7 +91,7 @@ const DoctorCard = ({ doctor }) => {
           </div>
 
           {/* Book appointment button */}
-          <button className="w-full py-2.5 mt-5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2">
+          <button className="w-full py-2.5 mt-5 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer">
             Book Appointment
             <svg
               xmlns="http://www.w3.org/2000/svg"

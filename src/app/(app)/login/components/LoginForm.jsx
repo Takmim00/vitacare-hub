@@ -1,44 +1,42 @@
 "use client";
+
+import VitaCareLogo from "@/components/Logo/VitaCareLogo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
-import { Button } from "@/components/ui/button"
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 export default function LoginForm() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
-    const form = e.target
-    const email = form.email.value
-    const password = form.password.value
+    const form = e.target;
+    const email = form.email.value.trim();
+    const password = form.password.value;
 
     try {
-      // Fetching corresponding user
       const res = await fetch(`/api/getUser`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
-      const data = await res.json()
+      const data = await res.json();
 
-      if (!data.acknowledged) {
-        toast.error("User not found or incorrect credentials")
-        setIsLoading(false)
-        return
+      if (!data?.acknowledged) {
+        toast.error("Invalid email or password.");
+        setIsLoading(false);
+        return;
       }
 
       const response = await signIn("credentials", {
@@ -46,68 +44,92 @@ export default function LoginForm() {
         password,
         callbackUrl: "/",
         redirect: false,
-      })
+      });
 
       if (response?.ok) {
-        toast.success("Logged in successfully")
-        router.push("/")
-        form.reset()
+        toast.success("Logged in successfully!");
+        router.push("/");
+        router.refresh();
+        form.reset();
       } else {
-        toast.error("Failed to log in. Please try again.")
+        toast.error("Failed to sign in. Please try again.");
       }
     } catch (error) {
-      console.error(error)
-      toast.error("An error occurred while logging in.")
+      console.error(error);
+      toast.error("An error occurred while logging in.");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
-
+  };
 
   const handleSocialLogin = async (providerName) => {
-    console.log("social login", providerName);
-    const result = await signIn(providerName, { redirect: false });
-    console.log(result);
+    await signIn(providerName, { callbackUrl: "/" });
   };
+
   return (
-    <div>
-      <h2 className="text-2xl font-semibold text-center">Login your account</h2>
-      <form onSubmit={handleSubmit} className="w-full ">
-        <div className="form-control">
-          <label className="label">
-            <span className="label-text">Email</span>
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Type here"
-            className="w-full mt-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400"
-            required
-          />
+    <div className="space-y-6">
+      <div className="lg:hidden mb-2">
+        <VitaCareLogo variant="light" />
+      </div>
+
+      <div>
+        <h2 className="text-2xl font-bold text-slate-900">Sign in to your account</h2>
+        <p className="text-sm text-slate-500 mt-1">
+          Enter your credentials below to access VitaCare Hub
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-slate-700 font-medium">
+            Email address
+          </Label>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="name@example.com"
+              className="pl-10 h-11 rounded-lg border-slate-200 focus:border-teal-600"
+              required
+            />
+          </div>
         </div>
-        <div className="mb-4 relative">
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-gray-700"
-          >
+
+        <div className="space-y-1.5">
+          <Label htmlFor="password" className="text-slate-700 font-medium">
             Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            className="w-full mt-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400"
-          />
+          </Label>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              className="pl-10 pr-10 h-11 rounded-lg border-slate-200 focus:border-teal-600"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
+
         <Button
           type="submit"
-          className="w-full h-11 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-medium"
           disabled={isLoading}
+          className="w-full h-11 bg-teal-700 hover:bg-teal-800 text-white font-medium rounded-lg cursor-pointer"
         >
           {isLoading ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               Signing in...
             </>
           ) : (
@@ -115,31 +137,47 @@ export default function LoginForm() {
           )}
         </Button>
       </form>
-      {/* <div className="mt-6 text-center">
-        <p className="text-sm text-gray-600">Or sign up with</p>
-        <div className="flex justify-center mt-2 space-x-4">
-          <button
-            onClick={() => handleSocialLogin("google")}
-            className="p-2 rounded-full bg-gray-100 text-2xl hover:bg-gray-200"
-          >
-            <FaGoogle />
-          </button>
-          <button
-            onClick={() => handleSocialLogin("github")}
-            className="p-2 rounded-full bg-gray-100 text-2xl hover:bg-gray-200"
-          >
-            <FaGithub />
-          </button>
-        </div>
-      </div> */}
 
-      <p className="text-sm text-gray-600">
-        New here?{" "}
-        <Link
-          href={"/register"}
-          className="text-blue-500 font-bold hover:underline"
-        >
-          Create a New Account
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-slate-200" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-white px-3 text-slate-400 font-medium">Or continue with</span>
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => handleSocialLogin("google")}
+        className="w-full h-11 rounded-lg border-slate-200 hover:bg-slate-50 text-slate-700 font-medium cursor-pointer"
+      >
+        <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+          />
+          <path
+            fill="#34A853"
+            d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+          />
+        </svg>
+        Continue with Google
+      </Button>
+
+      <p className="text-center text-sm text-slate-600">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="text-teal-700 hover:text-teal-800 font-semibold">
+          Create account
         </Link>
       </p>
     </div>
